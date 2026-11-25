@@ -12,15 +12,8 @@ interface TpPanelProps {
 const kpiGrid: React.CSSProperties = {
   display: 'grid',
   gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-  gap: '8px',
+  gap: '12px',
   marginBottom: '16px',
-};
-
-const emptyText: React.CSSProperties = {
-  textAlign: 'center',
-  color: 'var(--sapTextColor)',
-  margin: '8px 0',
-  fontSize: '14px',
 };
 
 export default function TpPanel({ tps }: TpPanelProps) {
@@ -41,9 +34,9 @@ export default function TpPanel({ tps }: TpPanelProps) {
         </div>
         {isEmpty && (
           <div style={{ textAlign: 'center', padding: '8px 0' }}>
-            <p style={emptyText}>{t('instandhalter.emptyTitle')}</p>
             <IllustratedMessage
               name="SimpleEmptyList"
+              titleText={t('instandhalter.noSwitchYet')}
               subtitleText={t('instandhalter.emptySubtitle')}
             />
           </div>

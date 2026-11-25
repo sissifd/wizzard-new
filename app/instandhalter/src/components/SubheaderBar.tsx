@@ -23,11 +23,19 @@ export default function SubheaderBar({ submittable = false }: SubheaderBarProps)
       }
       endContent={
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Button icon="inbox">{t('instandhalter.mySwitches')}</Button>
+          <Button
+            icon="inbox"
+            accessibleName={t('instandhalter.mySwitches')}
+            tooltip={t('instandhalter.mySwitches')}
+          >
+            {t('instandhalter.mySwitches')}
+          </Button>
           <Button
             design={ButtonDesign.Emphasized}
             icon="paper-plane"
             disabled={!submittable}
+            accessibleName={t('instandhalter.submit')}
+            tooltip={t('instandhalter.submit')}
           >
             {t('instandhalter.submit')}
           </Button>

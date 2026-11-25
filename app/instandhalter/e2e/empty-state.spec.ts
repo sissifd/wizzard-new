@@ -11,3 +11,13 @@ test('start state matches design', async ({ page }) => {
   await expect(page.getByLabel('Betriebsstelle')).toBeVisible();
   await expect(page.getByLabel('Weichennummer')).toBeVisible();
 });
+
+test('Grundbauform select contains only EWR and EWL', async ({ page }) => {
+  await page.goto('/');
+  const select = page.locator('ui5-select');
+  // ui5-option elements are slotted in light DOM — readable via evaluate
+  const values = await select.evaluate((el) =>
+    [...el.querySelectorAll('ui5-option')].map((o) => o.getAttribute('value')),
+  );
+  expect(values).toEqual(['EWR', 'EWL']);
+});

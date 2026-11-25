@@ -3,6 +3,7 @@ import { ChatBubble } from '@tpw/shared/src/ui/ChatBubble';
 import { t } from '@tpw/shared/src/i18n/index';
 import type { Phase } from '@tpw/shared/src/api/types';
 import StartForm from './StartForm';
+import '@ui5/webcomponents-icons/dist/ai.js';
 
 interface ChatPanelProps {
   phase: Phase;
@@ -16,7 +17,7 @@ const styles = {
     flexDirection: 'column',
     gap: '16px',
     background: 'var(--sapGroup_ContentBackground)',
-    border: '1px solid var(--sapList_BorderColor)',
+    border: '1px solid var(--sapGroup_TitleBorderColor)',
     borderRadius: '12px',
     padding: '16px',
   } as React.CSSProperties,
@@ -28,7 +29,7 @@ const styles = {
   headerText: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '2px',
+    gap: '4px',
   } as React.CSSProperties,
   title: {
     fontSize: '14px',
@@ -52,7 +53,7 @@ export default function ChatPanel({ phase }: ChatPanelProps) {
   return (
     <section style={styles.panel}>
       <div style={styles.header}>
-        <Avatar initials="TP" colorScheme="Accent5" />
+        <Avatar size="XS" icon="ai" colorScheme="Accent10" />
         <div style={styles.headerText}>
           <p style={styles.title}>{t('instandhalter.chatTitle')}</p>
           <p style={styles.subtitle}>{t('instandhalter.chatSubtitle')}</p>

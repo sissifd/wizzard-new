@@ -20,4 +20,15 @@ service ApproveService @(path: '/approve') {
     status        : String;
     reviewComment : String;
   };
+
+  action updateAnswer(
+    sessionId  : String,
+    questionId : String,
+    answer     : String,
+    source     : String
+  ) returns {
+    sessionId  : String;
+    questionId : String;
+    tpPreview  : String; // JSON array of DerivedTP
+  };
 }

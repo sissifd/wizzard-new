@@ -2,7 +2,7 @@
 
 const cds = require('@sap/cds');
 const { ladeKatalog } = require('./lib/katalog');
-const { ableitenTps, validiere } = require('./lib/weiche');
+const { ableitenTps, validiere, normalisiereWert, pruefeWert } = require('./lib/weiche');
 const flService = require('./fl-port');
 
 const LOG = cds.log('approve-service');
@@ -13,6 +13,28 @@ async function _loadSessionFromDb(sessionId) {
   if (!row) return null;
   const answers = JSON.parse(row.answersJson || '[]');
   return { ...row, answers };
+}
+
+async function _upsertDerivedTPs(db, sessionId, tps) {
+  await db.run(DELETE.from('tp.wizard.DerivedTP').where({ session_sessionId: sessionId }));
+  for (const tp of tps) {
+    await db.run(
+      INSERT.into('tp.wizard.DerivedTP').entries({
+        session_sessionId: sessionId,
+        tpKey: tp.tpKey || '',
+        posNr: tp.posNr || '',
+        tpLabel: tp.tpLabel || '',
+        area: tp.area || '',
+        level: tp.level ?? 0,
+        parentTpKey: tp.parentTpKey,
+        isAutomatic: tp.isAutomatic ?? false,
+        planergruppe: tp.planergruppe || '',
+        klassen: tp.klassen || '',
+        regel: tp.regel ?? null,
+        muster: tp.muster || '',
+      }),
+    );
+  }
 }
 
 module.exports = class ApproveService extends cds.ApplicationService {
@@ -141,6 +163,67 @@ module.exports = class ApproveService extends cds.ApplicationService {
         status: 'editing',
         reviewComment,
       };
+    });
+
+    this.on('updateAnswer', async (req) => {
+      const { sessionId, questionId, answer, source } = req.data;
+      const session = await _loadSessionFromDb(sessionId);
+      if (!session) return req.error(404, `Session ${sessionId} nicht gefunden`);
+      if (!['submitted', 'editing'].includes(session.status)) {
+        return req.error(409, `Session hat Status "${session.status}" — updateAnswer erfordert "submitted" oder "editing"`);
+      }
+
+      const katalog = await ladeKatalog();
+      const e = katalog.eingaben.find((x) => x.ID === questionId);
+      if (e) {
+        const norm = normalisiereWert(e, answer);
+        const fehler = pruefeWert(e, norm);
+        if (fehler) return req.error(400, fehler);
+        req.data.answer = norm;
+      }
+      const normalizedAnswer = req.data.answer;
+
+      const db = await cds.connect.to('db');
+      const answerRows = await db.run(
+        SELECT.from('tp.wizard.SessionAnswer').where({ session_sessionId: sessionId })
+      );
+      if (answerRows.length > 0) {
+        session.answers = answerRows.map((r) => ({
+          questionId: r.questionId,
+          answer: r.answer,
+          source: r.source,
+          herkunft: r.herkunft,
+          beleg: r.beleg,
+          agentProposal: r.agentProposal,
+        }));
+      }
+
+      const resolvedSource = source || 'thomas-edited';
+      const existingIdx = session.answers.findIndex((a) => a.questionId === questionId);
+      if (existingIdx >= 0) {
+        session.answers[existingIdx] = { questionId, answer: normalizedAnswer, source: resolvedSource };
+      } else {
+        session.answers.push({ questionId, answer: normalizedAnswer, source: resolvedSource });
+      }
+
+      await db.run(
+        UPSERT.into('tp.wizard.SessionAnswer').entries({
+          session_sessionId: sessionId,
+          questionId,
+          questionText: (e && e.frage) || questionId,
+          area: (e && e.bereich) || '',
+          answer: normalizedAnswer,
+          source: resolvedSource,
+          herkunft: 'Manuell',
+          beleg: null,
+          agentProposal: null,
+        }),
+      );
+
+      const { tps } = ableitenTps(katalog, session);
+      await _upsertDerivedTPs(db, sessionId, tps);
+
+      return { sessionId, questionId, tpPreview: JSON.stringify(tps) };
     });
 
     return super.init();

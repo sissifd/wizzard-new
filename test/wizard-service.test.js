@@ -72,9 +72,9 @@ describe('WizardService — Anlage-Flow (Instandhalter)', () => {
     }
   });
 
-  test('wrong-role (Approver) request is rejected with 403', async () => {
+  test('wrong-role (Approver) is rejected on submitAnswer with 403', async () => {
     try {
-      await POST('/wizard/createSession', { ds100: 'X', switchNumber: '1', basicForm: 'EWR' }, WRONG_ROLE_AUTH);
+      await POST('/wizard/submitAnswer', { sessionId: 'any', questionId: 'any', answer: 'any', source: 'human-confirmed' }, WRONG_ROLE_AUTH);
       throw new Error('expected 403 but request succeeded');
     } catch (err) {
       expect(err.status ?? err.response?.status).toBe(403);

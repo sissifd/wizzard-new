@@ -136,3 +136,43 @@ describe('ApproveService', () => {
     });
   });
 });
+
+describe('updateAnswer (gap d)', () => {
+  let updateSessionId;
+  beforeAll(async () => {
+    const { data } = await POST('/wizard/createSession', { ds100: 'NRB', switchNumber: '840', basicForm: 'EWR' }, AUTH_INSTANDHALTER);
+    updateSessionId = data.sessionId;
+    await POST('/wizard/bulkSubmitWithDefaults', { sessionId: updateSessionId }, AUTH_INSTANDHALTER);
+  });
+
+  test('Approver can update an answer on a submitted session', async () => {
+    const { data } = await POST('/approve/updateAnswer', {
+      sessionId: updateSessionId, questionId: 'zgv_vsfa', answer: 'Nein', source: 'thomas-edited',
+    }, AUTH);
+    expect(data.sessionId).toBe(updateSessionId);
+    expect(data.questionId).toBe('zgv_vsfa');
+    const tps = JSON.parse(data.tpPreview);
+    expect(Array.isArray(tps)).toBe(true);
+  });
+
+  test('returns 400 for invalid Menge value', async () => {
+    try {
+      await POST('/approve/updateAnswer', {
+        sessionId: updateSessionId, questionId: 'zgv_ve', answer: 'nicht-eine-zahl', source: 'thomas-edited',
+      }, AUTH);
+      throw new Error('expected 400');
+    } catch (err) {
+      expect(err.status ?? err.response?.status).toBe(400);
+    }
+  });
+});
+
+describe('createSession — Approver access (gap h)', () => {
+  test('Approver can call createSession on WizardService', async () => {
+    const { data } = await POST('/wizard/createSession', {
+      ds100: 'NRB', switchNumber: '841', basicForm: 'EWR',
+    }, AUTH);
+    expect(typeof data.sessionId).toBe('string');
+    expect(data.sessionId.length).toBeGreaterThan(0);
+  });
+});

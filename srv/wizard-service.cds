@@ -1,6 +1,6 @@
 using { tp.wizard as wizard } from '../db/schema';
 
-@(requires: 'Instandhalter')
+@(requires: ['Instandhalter', 'Approver'])
 service WizardService @(path: '/wizard') {
 
   // Read-only reference data (Regelwerk-Katalog)
@@ -12,6 +12,7 @@ service WizardService @(path: '/wizard') {
   @readonly
   @(restrict: [{ grant: 'READ', to: 'Instandhalter', where: 'createdBy = $user' }])
   entity Sessions as projection on wizard.WizardSession;
+
   @readonly entity SessionAnswers as projection on wizard.SessionAnswer;
 
   // DerivedTPs — read-only snapshot of the TP structure
@@ -29,6 +30,7 @@ service WizardService @(path: '/wizard') {
     message      : String;
   };
 
+  @requires: 'Instandhalter'
   action submitAnswer(
     sessionId    : String,
     questionId   : String,
@@ -40,6 +42,7 @@ service WizardService @(path: '/wizard') {
     tpPreview    : String; // JSON
   };
 
+  @requires: 'Instandhalter'
   action submitSession(
     sessionId    : String
   ) returns {
@@ -47,6 +50,7 @@ service WizardService @(path: '/wizard') {
     message      : String;
   };
 
+  @requires: 'Instandhalter'
   action bulkSubmitWithDefaults(
     sessionId    : String
   ) returns {

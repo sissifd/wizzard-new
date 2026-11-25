@@ -45,6 +45,7 @@ entity Eingaben {
   hauptquelle    : String(12);  // Dokument|Vorgabe|Stammdaten|Regel|Mensch
   fuerTpNoetig   : Boolean;     // relevant für die TP-Ableitung (Offen-Prüfung)
   beleg          : String(300); // Herkunft/Hinweis (FK-Nummer, Migrationsregel)
+  erlaeuterung   : String;      // optionaler Hinweis für den Nutzer beim Ausfüllen
 }
 
 // Regeltabelle — eine Zeile je TP-Muster

@@ -61,6 +61,7 @@ function mapFrage(e) {
     options: e.werte ? e.werte.split(';').filter(Boolean) : [],
     required: !!e.fuerTpNoetig,
     isAutomatic: false,
+    erlaeuterung: e.erlaeuterung ?? null,
   };
 }
 

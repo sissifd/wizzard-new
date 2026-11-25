@@ -264,3 +264,12 @@ describe('erklaereTP (gap f)', () => {
     }
   });
 });
+
+describe('erlaeuterung catalog field (gap g)', () => {
+  test('getNextQuestion response includes erlaeuterung field', async () => {
+    const { data: c } = await POST('/wizard/createSession', { ds100: 'NRB', switchNumber: '860', basicForm: 'EWR' }, AUTH);
+    const { data } = await GET(`/wizard/getNextQuestion(sessionId='${c.sessionId}')`, AUTH);
+    const q = JSON.parse(data.value);
+    expect(q).toHaveProperty('erlaeuterung'); // may be null — field must exist on the catalog entry
+  });
+});

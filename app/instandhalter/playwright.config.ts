@@ -1,0 +1,33 @@
+import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  testDir: './e2e',
+  use: {
+    baseURL: 'http://localhost:4173',
+    viewport: { width: 1194, height: 834 },
+  },
+  webServer: [
+    {
+      command: 'npm start',
+      cwd: '../..',
+      url: 'http://localhost:4004',
+      env: { FL_MOCK: 'true', PATH: process.env.PATH ?? '' },
+      timeout: 120_000,
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: 'npm run preview',
+      cwd: '.',
+      url: 'http://localhost:4173',
+      env: { PATH: process.env.PATH ?? '' },
+      timeout: 60_000,
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
+});

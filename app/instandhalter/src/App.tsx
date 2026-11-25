@@ -32,7 +32,7 @@ export default function App() {
       />
       <div className="main-columns">
         <ChatPanel state={state} dispatch={dispatch} />
-        <TpPanel tps={state.tps} session={state.session} openFields={state.openFields} />
+        <TpPanel tps={state.tps} session={state.session} openFields={state.openFields} prevTpKeys={state.prevTpKeys} />
       </div>
     </div>
   );

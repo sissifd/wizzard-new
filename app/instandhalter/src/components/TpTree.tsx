@@ -10,16 +10,25 @@ interface TpTreeProps {
   tps: TP[];
   ds100: string;
   switchNumber: string;
+  prevTpKeys?: Set<string>;
 }
 
-function renderNode(node: TreeNode): React.ReactElement {
+function renderNode(node: TreeNode, prevTpKeys: Set<string> | undefined): React.ReactElement {
   const { tp, children } = node;
   const suffix = suffixOf(tp.tpKey);
   const text = `${suffix} · ${tp.tpLabel}`;
   const icon = tp.level === 0 ? 'org-chart' : 'wrench';
   const expanded = tp.level <= 1;
-  const additionalText = tp.isAutomatic ? t('common.tagA') : t('common.tagO');
-  const additionalTextState: 'None' | 'Information' = tp.isAutomatic ? 'None' : 'Information';
+
+  const isNew = !!prevTpKeys?.size && !prevTpKeys.has(tp.tpKey);
+  const additionalText = isNew
+    ? tp.isAutomatic ? t('common.tagNewA') : t('common.tagNewO')
+    : tp.isAutomatic ? t('common.tagA') : t('common.tagO');
+  const additionalTextState: 'Positive' | 'None' | 'Information' = isNew
+    ? 'Positive'
+    : tp.isAutomatic
+      ? 'None'
+      : 'Information';
 
   return (
     <TreeItem
@@ -30,12 +39,12 @@ function renderNode(node: TreeNode): React.ReactElement {
       additionalText={additionalText}
       additionalTextState={additionalTextState}
     >
-      {children.map(renderNode)}
+      {children.map((child) => renderNode(child, prevTpKeys))}
     </TreeItem>
   );
 }
 
-export default function TpTree({ tps, ds100, switchNumber }: TpTreeProps) {
+export default function TpTree({ tps, ds100, switchNumber, prevTpKeys }: TpTreeProps) {
   const rk = rootKey(ds100, switchNumber);
   const rootText = `${rk} · ${t('common.rootLabel')}`;
   const roots = buildTree(tps);
@@ -43,7 +52,7 @@ export default function TpTree({ tps, ds100, switchNumber }: TpTreeProps) {
   return (
     <Tree accessibleName="TP-Struktur">
       <TreeItem icon="machine" text={rootText} expanded>
-        {roots.map(renderNode)}
+        {roots.map((node) => renderNode(node, prevTpKeys))}
       </TreeItem>
     </Tree>
   );

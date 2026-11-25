@@ -32,4 +32,6 @@ test('zgv_ve=1 adds 3 TPs and shows ack with suffixes', async ({ page }) => {
   await expect(page.getByText('Wie viele Verschlussebenen hat die Zungenvorrichtung?')).toBeVisible();
   await page.getByRole('button', { name: '1', exact: true }).click();
   await expect(page.getByTestId('ack').last()).toContainText('ZUBA-VE-01');
+  // new TPs must show "Neu · A" in the tree (ZUBA-VE TPs are automatic)
+  await expect(page.getByText('Neu · A').first()).toBeVisible();
 });

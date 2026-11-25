@@ -86,13 +86,21 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
         ackText = t('instandhalter.ackNew', { count: newSuffs.length, list: displayList });
       }
 
+      // Build display text for user bubble: Einbauorte uses ", " not ";" and "Keine" for empty
+      const userText =
+        question.answerType === 'Einbauorte'
+          ? value === ''
+            ? t('common.none')
+            : value.split(';').join(', ')
+          : value;
+
       dispatch({
         type: 'ANSWERED',
         payload: {
           tps: tpPreview,
           question: nextQuestion,
           openFields,
-          userText: value,
+          userText,
           ackText,
         },
       });

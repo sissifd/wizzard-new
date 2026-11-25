@@ -92,7 +92,9 @@ export default function AnswerBar({ question, onSubmit }: AnswerBarProps) {
 
     const handleTakeSelection = () => {
       onSubmit([...selected].join(';'), 'human-confirmed');
-      setSelected(new Set());
+      // Selection is NOT cleared here — the useEffect on question.id resets it on success
+      // (when the question advances). On BackendError the question stays and the user
+      // keeps their ticks to retry.
     };
 
     const handleNone = () => {

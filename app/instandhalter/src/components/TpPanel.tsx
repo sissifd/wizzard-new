@@ -12,6 +12,7 @@ interface TpPanelProps {
   tps: TP[];
   session: SessionRow | null;
   openFields: string[];
+  prevTpKeys?: Set<string>;
 }
 
 const kpiGrid: React.CSSProperties = {
@@ -27,7 +28,7 @@ const keyLineStyle: React.CSSProperties = {
   margin: '0 0 4px',
 };
 
-export default function TpPanel({ tps, session, openFields }: TpPanelProps) {
+export default function TpPanel({ tps, session, openFields, prevTpKeys }: TpPanelProps) {
   const hasSession = session !== null;
   const kpis = kpiCounts(tps, openFields.length);
   const rk = hasSession ? rootKey(session.ds100, session.switchNumber) : null;
@@ -70,7 +71,7 @@ export default function TpPanel({ tps, session, openFields }: TpPanelProps) {
       </Card>
       <Card>
         {hasSession ? (
-          <TpTree tps={tps} ds100={session.ds100} switchNumber={session.switchNumber} />
+          <TpTree tps={tps} ds100={session.ds100} switchNumber={session.switchNumber} prevTpKeys={prevTpKeys} />
         ) : (
           <div style={{ textAlign: 'center', padding: '8px 0' }}>
             <IllustratedMessage

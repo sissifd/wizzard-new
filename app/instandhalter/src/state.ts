@@ -13,6 +13,7 @@ export interface AppState {
   tps: TP[];
   openFields: string[];
   messages: ChatMsg[];
+  prevTpKeys: Set<string>;
 }
 
 export type AppAction =
@@ -47,6 +48,7 @@ export function initialState(): AppState {
     tps: [],
     openFields: [],
     messages: [],
+    prevTpKeys: new Set(),
   };
 }
 
@@ -75,6 +77,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
           tpCount: tps.length,
           submitted: false,
         }),
+        prevTpKeys: new Set(state.tps.map((tp) => tp.tpKey)),
         tps,
         question,
         openFields,

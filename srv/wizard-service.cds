@@ -64,4 +64,11 @@ service WizardService @(path: '/wizard') {
   function getNextQuestion(sessionId : String)  returns String; // JSON
   function getTPPreview(sessionId    : String)  returns String; // JSON
   function getOpenFields(sessionId   : String)  returns String; // JSON
+  function optionaleTPs(sessionId    : String)  returns String; // JSON: DerivedTP[] where isAutomatic=false
+  function erklaereTP(sessionId : String, tpKey : String) returns {
+    tpKey        : String;
+    regel        : String; // rule number or label
+    bedingungen  : String; // JSON: array of condition descriptions
+    ergebnis     : String; // 'abgeleitet'
+  };
 }

@@ -193,6 +193,32 @@ module.exports = (srv) => {
     return JSON.stringify(offeneAngaben);
   });
 
+  // ── Optionale TPs ─────────────────────────────────────────────────────────
+  srv.on('optionaleTPs', async (req) => {
+    const session = await _getSession(req.data.sessionId);
+    if (!session) return req.error(404, `Session ${req.data.sessionId} nicht gefunden`);
+    const katalog = await ladeKatalog();
+    const { tps } = ableitenTps(katalog, session);
+    return JSON.stringify(tps.filter((tp) => !tp.isAutomatic));
+  });
+
+  // ── Erkläre TP ────────────────────────────────────────────────────────────
+  srv.on('erklaereTP', async (req) => {
+    const { sessionId, tpKey } = req.data;
+    const session = await _getSession(sessionId);
+    if (!session) return req.error(404, `Session ${sessionId} nicht gefunden`);
+    const katalog = await ladeKatalog();
+    const { tps } = ableitenTps(katalog, session);
+    const tp = tps.find((t) => t.tpKey === tpKey);
+    if (!tp) return req.error(404, `TP "${tpKey}" nicht in der abgeleiteten Struktur`);
+    return {
+      tpKey: tp.tpKey,
+      regel: tp.regel != null ? String(tp.regel) : '',
+      bedingungen: JSON.stringify(tp.muster ? [tp.muster] : []),
+      ergebnis: 'abgeleitet',
+    };
+  });
+
   // ── Get Smart Defaults ────────────────────────────────────────────────────
   srv.on('getSmartDefaults', async (req) => {
     const { basicForm } = req.data;

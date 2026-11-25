@@ -219,3 +219,48 @@ describe('Sessions — ownership filter and audit timestamps (gaps b + i)', () =
     expect(row.createdBy).toBe('instandhalter');
   });
 });
+
+describe('optionaleTPs (gap e)', () => {
+  let optSessionId;
+  beforeAll(async () => {
+    const { data } = await POST('/wizard/createSession', { ds100: 'NRB', switchNumber: '850', basicForm: 'EWR' }, AUTH);
+    optSessionId = data.sessionId;
+    await POST('/wizard/bulkSubmitWithDefaults', { sessionId: optSessionId }, AUTH);
+  });
+
+  test('returns JSON array of conditional TPs (isAutomatic=false)', async () => {
+    const { data } = await GET(`/wizard/optionaleTPs(sessionId='${optSessionId}')`, AUTH);
+    const tps = JSON.parse(data.value);
+    expect(Array.isArray(tps)).toBe(true);
+    tps.forEach((tp) => expect(tp.isAutomatic).toBe(false));
+  });
+});
+
+describe('erklaereTP (gap f)', () => {
+  let explSessionId;
+  let firstConditionalTpKey;
+  beforeAll(async () => {
+    const { data: c } = await POST('/wizard/createSession', { ds100: 'NRB', switchNumber: '851', basicForm: 'EWR' }, AUTH);
+    explSessionId = c.sessionId;
+    await POST('/wizard/bulkSubmitWithDefaults', { sessionId: explSessionId }, AUTH);
+    const { data: opt } = await GET(`/wizard/optionaleTPs(sessionId='${explSessionId}')`, AUTH);
+    const tps = JSON.parse(opt.value);
+    firstConditionalTpKey = tps[0]?.tpKey;
+  });
+
+  test('returns explanation for a known conditional TP', async () => {
+    if (!firstConditionalTpKey) { console.warn('No conditional TPs found — skipping'); return; }
+    const { data } = await GET(`/wizard/erklaereTP(sessionId='${explSessionId}',tpKey='${firstConditionalTpKey}')`, AUTH);
+    expect(data.tpKey).toBe(firstConditionalTpKey);
+    expect(data.regel).toBeTruthy();
+  });
+
+  test('returns 404 for unknown tpKey', async () => {
+    try {
+      await GET(`/wizard/erklaereTP(sessionId='${explSessionId}',tpKey='NONEXISTENT')`, AUTH);
+      throw new Error('expected 404');
+    } catch (err) {
+      expect(err.status ?? err.response?.status).toBe(404);
+    }
+  });
+});

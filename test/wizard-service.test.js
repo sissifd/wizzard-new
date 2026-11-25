@@ -1,11 +1,14 @@
 'use strict';
 
+process.env.FL_MOCK = 'true';
+
 const cds = require('@sap/cds');
 
 const { GET, POST, PATCH } = cds.test(__dirname + '/..');
 
 const AUTH = { auth: { username: 'instandhalter', password: 'initial' } };
 const WRONG_ROLE_AUTH = { auth: { username: 'approver', password: 'initial' } };
+const AUTH_APPROVER = { auth: { username: 'approver', password: 'initial' } };
 
 // NRB_W806 golden answers — grundbauform comes from createSession(basicForm:'EWR'),
 // _betriebsstelle and _weichennummer go into ds100/switchNumber, so both are excluded here.
@@ -129,5 +132,53 @@ describe('WizardService — Anlage-Flow (Instandhalter)', () => {
     const { data } = await GET(`/wizard/getTPPreview(sessionId='${sessionId}')`, AUTH);
     const tps = JSON.parse(data.value);
     expect(tps).toHaveLength(110);
+  });
+});
+
+describe('submitAnswer — validation (gap a)', () => {
+  let sessionId;
+  beforeAll(async () => {
+    const { data } = await POST('/wizard/createSession', { ds100: 'NRB', switchNumber: '820', basicForm: 'EWR' }, AUTH);
+    sessionId = data.sessionId;
+  });
+
+  test('rejects invalid Menge value with 400 and German text', async () => {
+    try {
+      await POST('/wizard/submitAnswer', { sessionId, questionId: 'zgv_ve', answer: 'acht', source: 'human-confirmed' }, AUTH);
+      throw new Error('expected 400');
+    } catch (err) {
+      expect(err.status ?? err.response?.status).toBe(400);
+      const msg = (err.message ?? err.response?.data?.error?.message ?? '').toLowerCase();
+      expect(msg).toMatch(/ganze zahl|ungültig/i);
+    }
+  });
+
+  test('normalises JaNein case before accepting (ja → Ja)', async () => {
+    const { data } = await POST('/wizard/submitAnswer', { sessionId, questionId: 'zgv_vsfa', answer: 'ja', source: 'human-confirmed' }, AUTH);
+    expect(data.sessionId).toBe(sessionId);
+  });
+});
+
+describe('submitAnswer — DB-session editing (gap c)', () => {
+  let editingSessionId;
+  beforeAll(async () => {
+    const { data: c } = await POST('/wizard/createSession', { ds100: 'NRB', switchNumber: '821', basicForm: 'EWR' }, AUTH);
+    editingSessionId = c.sessionId;
+    await POST('/wizard/bulkSubmitWithDefaults', { sessionId: editingSessionId }, AUTH);
+    await POST('/approve/reject', { sessionId: editingSessionId, reviewComment: 'Test-Ablehnung' }, AUTH_APPROVER);
+  });
+
+  test('submitAnswer succeeds on an editing session loaded from DB', async () => {
+    const { data } = await POST('/wizard/submitAnswer', {
+      sessionId: editingSessionId, questionId: 'zgv_vsfa', answer: 'Nein', source: 'human-corrected',
+    }, AUTH);
+    expect(data.sessionId).toBe(editingSessionId);
+  });
+
+  test('updated answer is persisted in DB', async () => {
+    const { SessionAnswer } = cds.entities('tp.wizard');
+    const row = await SELECT.one.from(SessionAnswer).where({ session_sessionId: editingSessionId, questionId: 'zgv_vsfa' });
+    expect(row).not.toBeNull();
+    expect(row.answer).toBe('Nein');
   });
 });

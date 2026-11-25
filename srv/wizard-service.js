@@ -3,7 +3,7 @@
 const cds = require('@sap/cds');
 const { randomUUID } = require('node:crypto');
 const { ladeKatalog } = require('./lib/katalog');
-const { ableitenTps, naechsteFrage, vorgaben } = require('./lib/weiche');
+const { ableitenTps, naechsteFrage, vorgaben, normalisiereWert, pruefeWert } = require('./lib/weiche');
 
 const LOG = cds.log('wizard-service');
 
@@ -106,24 +106,54 @@ module.exports = (srv) => {
   srv.on('submitAnswer', async (req) => {
     const { sessionId, questionId, answer, source } = req.data;
     const resolvedSource = source || 'human-confirmed';
-    const session = SESSION_STORE.get(sessionId);
+    const session = await _getSession(sessionId);
     if (!session) return req.error(404, `Session ${sessionId} nicht gefunden`);
-    if (session.status !== 'open') return req.error(409, 'Session ist bereits abgeschlossen');
+    if (!['open', 'editing'].includes(session.status)) return req.error(409, 'Session ist bereits abgeschlossen');
+
+    const katalog = await ladeKatalog();
+
+    const e = katalog.eingaben.find((x) => x.ID === questionId);
+    if (e) {
+      const norm = normalisiereWert(e, answer);
+      const fehler = pruefeWert(e, norm);
+      if (fehler) return req.error(400, fehler);
+      req.data.answer = norm;
+    }
+    const normalizedAnswer = req.data.answer;
+
+    const wasInMemory = SESSION_STORE.has(sessionId);
 
     const existingIdx = session.answers.findIndex((a) => a.questionId === questionId);
     if (existingIdx >= 0) {
       const prev = session.answers[existingIdx];
       session.answers[existingIdx] = {
         questionId,
-        answer,
+        answer: normalizedAnswer,
         source: resolvedSource,
         agentProposal: prev.agentProposal ?? (prev.source === 'agent-default' ? prev.answer : null),
       };
     } else {
-      session.answers.push({ questionId, answer, source: resolvedSource, agentProposal: null });
+      session.answers.push({ questionId, answer: normalizedAnswer, source: resolvedSource, agentProposal: null });
     }
 
-    const katalog = await ladeKatalog();
+    if (!wasInMemory) {
+      SESSION_STORE.set(sessionId, session);
+      const db = await cds.connect.to('db');
+      await db.run(
+        UPSERT.into('tp.wizard.SessionAnswer').entries({
+          session_sessionId: sessionId,
+          questionId,
+          questionText: (e && e.frage) || questionId,
+          area: (e && e.bereich) || '',
+          answer: normalizedAnswer,
+          source: resolvedSource,
+          herkunft: herkunftVon({ source: resolvedSource }),
+          beleg: null,
+          agentProposal: null,
+        }),
+      );
+    }
+
     const { tps } = ableitenTps(katalog, session);
     session.tpPreview = tps;
 
@@ -246,6 +276,8 @@ module.exports = (srv) => {
     await _upsertSessionAnswers(db, session, katalog);
     await _upsertDerivedTPs(db, session.sessionId, tps);
 
+    SESSION_STORE.delete(sessionId);
+
     LOG.info(`bulkSubmitWithDefaults: ${defaultedCount} Vorgaben übernommen, Session ${sessionId} eingereicht`);
     return {
       sessionId,
@@ -290,6 +322,8 @@ module.exports = (srv) => {
 
     await _upsertSessionAnswers(db, session, katalog);
     await _upsertDerivedTPs(db, session.sessionId, tps);
+
+    SESSION_STORE.delete(sessionId);
 
     LOG.info(`Session eingereicht und persistiert: ${sessionId}`);
     return { sessionId, message: 'Einreichung erfolgreich — wartet auf Freigabe' };

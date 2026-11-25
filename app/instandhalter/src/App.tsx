@@ -12,7 +12,7 @@ const GalleryLazy =
     : null;
 
 export default function App() {
-  const [state] = useReducer(appReducer, undefined, initialState);
+  const [state, dispatch] = useReducer(appReducer, undefined, initialState);
 
   if (GalleryLazy && window.location.pathname === '/_gallery') {
     return (
@@ -25,10 +25,14 @@ export default function App() {
   return (
     <div className="app-layout">
       <Shell />
-      <SubheaderBar submittable={state.phase === 'ready'} />
+      <SubheaderBar
+        phase={state.phase}
+        session={state.session}
+        submittable={state.phase === 'ready' && state.tps.length > 0 && state.openFields.length === 0}
+      />
       <div className="main-columns">
-        <ChatPanel phase={state.phase} />
-        <TpPanel tps={state.tps} />
+        <ChatPanel state={state} dispatch={dispatch} />
+        <TpPanel tps={state.tps} session={state.session} openFields={state.openFields} />
       </div>
     </div>
   );

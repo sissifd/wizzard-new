@@ -17,7 +17,13 @@ export interface AppState {
 export type AppAction =
   | {
       type: 'START_SESSION';
-      payload: { session: SessionRow; tps: TP[]; question: Question | null };
+      payload: {
+        session: SessionRow;
+        tps: TP[];
+        question: Question | null;
+        openFields: string[];
+        createdMsg: string;
+      };
     }
   | {
       type: 'ANSWERED';
@@ -29,7 +35,8 @@ export type AppAction =
         ackText: string;
       };
     }
-  | { type: 'SUBMITTED' };
+  | { type: 'SUBMITTED' }
+  | { type: 'ADD_MSG'; payload: ChatMsg };
 
 export function initialState(): AppState {
   return {
@@ -45,14 +52,15 @@ export function initialState(): AppState {
 export function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case 'START_SESSION': {
-      const { session, tps, question } = action.payload;
+      const { session, tps, question, openFields, createdMsg } = action.payload;
       return {
         ...state,
         phase: question ? 'interview' : 'ready',
         session,
         tps,
         question,
-        openFields: [],
+        openFields,
+        messages: [...state.messages, { kind: 'bot', text: createdMsg }],
       };
     }
     case 'ANSWERED': {
@@ -72,6 +80,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     }
     case 'SUBMITTED':
       return { ...state, phase: 'submitted' };
+    case 'ADD_MSG':
+      return { ...state, messages: [...state.messages, action.payload] };
     default:
       return state;
   }

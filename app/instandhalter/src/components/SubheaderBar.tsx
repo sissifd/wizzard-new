@@ -3,22 +3,47 @@ import BarDesign from '@ui5/webcomponents/dist/types/BarDesign.js';
 import TitleLevel from '@ui5/webcomponents/dist/types/TitleLevel.js';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 import { StatusTag } from '@tpw/shared/src/ui/StatusTag';
+import type { UIStatus } from '@tpw/shared/src/ui/StatusTag';
 import { t } from '@tpw/shared/src/i18n/index';
+import type { Phase, SessionRow } from '@tpw/shared/src/api/types';
 import '@ui5/webcomponents-icons/dist/inbox.js';
 import '@ui5/webcomponents-icons/dist/paper-plane.js';
 
 interface SubheaderBarProps {
+  phase: Phase;
+  session: SessionRow | null;
   submittable?: boolean;
 }
 
-export default function SubheaderBar({ submittable = false }: SubheaderBarProps) {
+function phaseToStatus(phase: Phase): UIStatus {
+  switch (phase) {
+    case 'new':
+      return 'draft';
+    case 'interview':
+      return 'open';
+    case 'ready':
+      return 'ready';
+    case 'submitted':
+      return 'submitted';
+  }
+}
+
+export default function SubheaderBar({ phase, session, submittable = false }: SubheaderBarProps) {
+  const title =
+    session !== null
+      ? t('instandhalter.switchTitle', {
+          switchNumber: session.switchNumber,
+          ds100: session.ds100,
+        })
+      : t('instandhalter.newSwitch');
+
   return (
     <Bar
       design={BarDesign.Subheader}
       startContent={
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Title level={TitleLevel.H4}>{t('instandhalter.newSwitch')}</Title>
-          <StatusTag status="draft" data-testid="status-tag" />
+          <Title level={TitleLevel.H4}>{title}</Title>
+          <StatusTag status={phaseToStatus(phase)} data-testid="status-tag" />
         </div>
       }
       endContent={

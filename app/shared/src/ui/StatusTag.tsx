@@ -34,10 +34,11 @@ const designMap: Record<UIStatus, TagDesign> = {
   needsFix: TagDesign.Negative,
 };
 
-export function StatusTag({ status, ...rest }: StatusTagProps) {
+export function StatusTag({ status, 'data-testid': testId }: StatusTagProps) {
   return (
-    <Tag design={designMap[status]} {...rest}>
-      {t(`status.${status}`)}
+    <Tag design={designMap[status]}>
+      {/* inner span holds testid so toHaveText sees only the status text, not shadow-DOM noise */}
+      <span data-testid={testId}>{t(`status.${status}`)}</span>
     </Tag>
   );
 }

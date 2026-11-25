@@ -6,6 +6,7 @@ interface KpiTileProps {
   label: string;
   value: string | number;
   tone?: KpiTone;
+  testId?: string;
 }
 
 const toneColor: Record<KpiTone, string> = {
@@ -31,11 +32,12 @@ const styles = {
   } as React.CSSProperties,
 } as const;
 
-export function KpiTile({ label, value, tone = 'neutral' }: KpiTileProps) {
+export function KpiTile({ label, value, tone = 'neutral', testId }: KpiTileProps) {
   return (
     <div style={styles.tile}>
       <Label style={{ fontSize: '12px', color: 'var(--sapContent_LabelColor)' }}>{label}</Label>
-      <span style={{ ...styles.value, color: toneColor[tone] }}>{value}</span>
+      {/* testId on value span so toHaveText('16') matches the number only */}
+      <span style={{ ...styles.value, color: toneColor[tone] }} data-testid={testId}>{value}</span>
     </div>
   );
 }

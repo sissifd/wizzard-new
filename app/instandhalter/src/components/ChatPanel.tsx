@@ -1,12 +1,14 @@
 import { Avatar } from '@ui5/webcomponents-react';
 import { ChatBubble } from '@tpw/shared/src/ui/ChatBubble';
 import { t } from '@tpw/shared/src/i18n/index';
-import type { Phase } from '@tpw/shared/src/api/types';
+import type { AppState, AppAction } from '../state';
 import StartForm from './StartForm';
+import QuestionCard from './QuestionCard';
 import '@ui5/webcomponents-icons/dist/ai.js';
 
 interface ChatPanelProps {
-  phase: Phase;
+  state: AppState;
+  dispatch: React.Dispatch<AppAction>;
 }
 
 const styles = {
@@ -49,7 +51,9 @@ const styles = {
   } as React.CSSProperties,
 };
 
-export default function ChatPanel({ phase }: ChatPanelProps) {
+export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
+  const { phase, messages, question } = state;
+
   return (
     <section style={styles.panel}>
       <div style={styles.header}>
@@ -61,8 +65,14 @@ export default function ChatPanel({ phase }: ChatPanelProps) {
       </div>
       <div style={styles.messages}>
         <ChatBubble kind="bot">{t('instandhalter.greeting')}</ChatBubble>
+        {messages.map((msg, i) => (
+          <ChatBubble key={i} kind={msg.kind}>
+            {msg.text}
+          </ChatBubble>
+        ))}
+        {question !== null && <QuestionCard question={question} />}
       </div>
-      {phase === 'new' && <StartForm />}
+      {phase === 'new' && <StartForm dispatch={dispatch} />}
     </section>
   );
 }

@@ -98,6 +98,7 @@ entity WizardSession {
   approvedAt     : DateTime;
   creationResult : String(500);  // JSON-Zusammenfassung aus SAP
   reviewComment  : String(500);  // optionale Notiz von Thomas
+  createdBy      : String(100);  // user.id des anlegenden Instandhalters
   answers        : Composition of many SessionAnswer on answers.session = $self;
   tps            : Composition of many DerivedTP     on tps.session     = $self;
 }

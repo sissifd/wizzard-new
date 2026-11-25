@@ -93,6 +93,7 @@ module.exports = (srv) => {
       switchNumber,
       basicForm,
       fertigmeldung: req.data.fertigmeldung || null,
+      createdBy: req.user.id,
       answers: [],
       status: 'open',
       createdAt: new Date().toISOString(),
@@ -270,6 +271,7 @@ module.exports = (srv) => {
         approvedAt: null,
         creationResult: null,
         reviewComment: null,
+        createdBy: session.createdBy || '',
       }),
     );
 
@@ -317,6 +319,7 @@ module.exports = (srv) => {
         approvedAt: null,
         creationResult: null,
         reviewComment: null,
+        createdBy: session.createdBy || '',
       }),
     );
 

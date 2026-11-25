@@ -182,3 +182,40 @@ describe('submitAnswer — DB-session editing (gap c)', () => {
     expect(row.answer).toBe('Nein');
   });
 });
+
+describe('Sessions — ownership filter and audit timestamps (gaps b + i)', () => {
+  let ownSessionId;
+  beforeAll(async () => {
+    const { data } = await POST('/wizard/createSession', { ds100: 'NRB', switchNumber: '830', basicForm: 'EWR' }, AUTH);
+    ownSessionId = data.sessionId;
+    await POST('/wizard/bulkSubmitWithDefaults', { sessionId: ownSessionId }, AUTH);
+  });
+
+  test('GET /wizard/Sessions returns own session with createdAt and submittedAt', async () => {
+    const { data } = await GET('/wizard/Sessions', AUTH);
+    const sessions = data.value ?? (Array.isArray(data) ? data : []);
+    const found = sessions.find((s) => s.sessionId === ownSessionId);
+    expect(found).toBeDefined();
+    expect(found.createdAt).toBeTruthy();
+    expect(found.submittedAt).toBeTruthy();
+  });
+
+  test('Approver cannot read Instandhalter sessions via /wizard/Sessions', async () => {
+    try {
+      const { data } = await GET('/wizard/Sessions', AUTH_APPROVER);
+      // @restrict should block non-Instandhalter; might 403 or return empty set
+      const sessions = data.value ?? (Array.isArray(data) ? data : []);
+      const found = sessions.find((s) => s.sessionId === ownSessionId);
+      expect(found).toBeUndefined(); // empty set is also acceptable
+    } catch (err) {
+      expect([401, 403]).toContain(err.status ?? err.response?.status);
+    }
+  });
+
+  test('Sessions row contains createdBy equal to instandhalter user id', async () => {
+    const { WizardSession } = cds.entities('tp.wizard');
+    const row = await SELECT.one.from(WizardSession).where({ sessionId: ownSessionId });
+    expect(row).not.toBeNull();
+    expect(row.createdBy).toBe('instandhalter');
+  });
+});

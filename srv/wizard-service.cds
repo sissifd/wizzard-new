@@ -9,7 +9,9 @@ service WizardService @(path: '/wizard') {
   @readonly entity ForlaPlaetze as projection on wizard.ForlaPlaetze;
 
   // Sessions — read-only via OData; writes happen only through the explicit actions.
-  @readonly entity Sessions     as projection on wizard.WizardSession;
+  @readonly
+  @(restrict: [{ grant: 'READ', to: 'Instandhalter', where: 'createdBy = $user' }])
+  entity Sessions as projection on wizard.WizardSession;
   @readonly entity SessionAnswers as projection on wizard.SessionAnswer;
 
   // DerivedTPs — read-only snapshot of the TP structure

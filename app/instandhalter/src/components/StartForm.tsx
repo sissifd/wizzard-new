@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Button, Input, Label, Option, Select } from '@ui5/webcomponents-react';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
-import type { InputDomRef, SelectDomRef, SelectPropTypes } from '@ui5/webcomponents-react';
+import type { SelectDomRef } from '@ui5/webcomponents-react';
 import { t } from '@tpw/shared/src/i18n/index';
 import { WizardApi } from '@tpw/shared/src/api/client';
 import { rootKey } from '@tpw/shared/src/domain/tp';
@@ -15,27 +15,20 @@ interface StartFormProps {
 }
 
 export default function StartForm({ dispatch }: StartFormProps) {
-  const ds100Ref = useRef<InputDomRef>(null);
-  const switchNrRef = useRef<InputDomRef>(null);
+  // Controlled state for text inputs.
+  // Playwright's fill() triggers native input events on the shadow input, which the
+  // UI5 web component re-dispatches as a custom `input` event — React picks it up
+  // via onInput, so e.target.value is always current when the button is clicked.
+  const [ds100, setDs100] = useState('');
+  const [switchNr, setSwitchNr] = useState('');
+  // Ref for Select: SelectDomRef.value returns the selected option value directly.
   const selectRef = useRef<SelectDomRef>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleSelectChange: SelectPropTypes['onChange'] = (e) => {
-    // Keep for future use; we read value from ref on submit
-    void e;
-  };
-
   const handleSubmit = async () => {
-    // Read from shadow DOM input directly — the web component .value may lag
-    // behind Playwright fill() which sets the shadow input without blur.
-    const shadowDs100 = ds100Ref.current?.shadowRoot?.querySelector<HTMLInputElement>('input');
-    const shadowSwitch = switchNrRef.current?.shadowRoot?.querySelector<HTMLInputElement>('input');
-    const ds100 = (shadowDs100?.value ?? ds100Ref.current?.value ?? '').trim();
-    const switchNumber = (shadowSwitch?.value ?? switchNrRef.current?.value ?? '').trim();
-    // selectRef.current.value returns currently selected option's value
     const basicForm = selectRef.current?.value?.trim() ?? 'EWR';
 
-    if (!ds100 || !switchNumber || !basicForm) {
+    if (!ds100.trim() || !switchNr.trim() || !basicForm) {
       dispatch({
         type: 'ADD_MSG',
         payload: { kind: 'error', text: t('instandhalter.errRequiredHead') },
@@ -45,7 +38,7 @@ export default function StartForm({ dispatch }: StartFormProps) {
 
     setLoading(true);
     try {
-      const { sessionId } = await WizardApi.createSession(ds100, switchNumber, basicForm);
+      const { sessionId } = await WizardApi.createSession(ds100.trim(), switchNr.trim(), basicForm);
 
       const [tps, question, openFields] = await Promise.all([
         WizardApi.getTPPreview(sessionId),
@@ -55,8 +48,8 @@ export default function StartForm({ dispatch }: StartFormProps) {
 
       const session: SessionRow = {
         sessionId,
-        ds100,
-        switchNumber,
+        ds100: ds100.trim(),
+        switchNumber: switchNr.trim(),
         basicForm,
         status: 'open',
         derivedTPCount: tps.length,
@@ -68,7 +61,7 @@ export default function StartForm({ dispatch }: StartFormProps) {
       };
 
       const tpsAutomatic = tps.filter((tp) => tp.isAutomatic).length;
-      const rk = rootKey(ds100, switchNumber);
+      const rk = rootKey(ds100.trim(), switchNr.trim());
       const createdMsg = t('instandhalter.created', { rootKey: rk, count: tpsAutomatic });
 
       dispatch({
@@ -98,9 +91,10 @@ export default function StartForm({ dispatch }: StartFormProps) {
           </Label>
           <Input
             id="ds100"
-            ref={ds100Ref}
             accessibleName={t('instandhalter.labelDs100')}
             placeholder={t('instandhalter.phDs100')}
+            value={ds100}
+            onInput={(e) => setDs100(e.target.value)}
             style={{ width: '100%' }}
           />
         </div>
@@ -110,9 +104,10 @@ export default function StartForm({ dispatch }: StartFormProps) {
           </Label>
           <Input
             id="switch-nr"
-            ref={switchNrRef}
             accessibleName={t('instandhalter.labelSwitchNumber')}
             placeholder={t('instandhalter.phSwitchNumber')}
+            value={switchNr}
+            onInput={(e) => setSwitchNr(e.target.value)}
             style={{ width: '100%' }}
           />
         </div>
@@ -124,7 +119,6 @@ export default function StartForm({ dispatch }: StartFormProps) {
           ref={selectRef}
           data-testid="basicform-select"
           style={{ width: '100%' }}
-          onChange={handleSelectChange}
         >
           <Option value="EWR" selected>
             {t('instandhalter.optEWR')}

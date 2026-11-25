@@ -33,9 +33,7 @@ export default function TpPanel({ tps, session, openFields }: TpPanelProps) {
   const rk = hasSession ? rootKey(session.ds100, session.switchNumber) : null;
   const keyLineText = hasSession && rk ? `${rk} · ${session.basicForm}` : t('instandhalter.noSwitchYet');
   const isEwl = hasSession && session.basicForm !== 'EWR' && tps.length === 0;
-  const ewlHint = hasSession
-    ? `Für Grundbauform "${session.basicForm}" liegt noch kein Regelwerk vor — es werden keine TPs abgeleitet.`
-    : '';
+  const ewlHint = hasSession ? t('instandhalter.ewlHint', { basicForm: session.basicForm }) : '';
 
   return (
     <section style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>

@@ -35,6 +35,10 @@ const designMap: Record<UIStatus, TagDesign> = {
 };
 
 export function StatusTag({ status, 'data-testid': testId }: StatusTagProps) {
+  // `...rest` is intentionally not spread onto ui5-tag: putting data-testid on the
+  // outer custom element would include shadow-DOM "Tag" noise in textContent,
+  // breaking Playwright toHaveText assertions. The inner span receives the testid
+  // so getByTestId resolves to an element whose text is exactly the status label.
   return (
     <Tag design={designMap[status]}>
       {/* inner span holds testid so toHaveText sees only the status text, not shadow-DOM noise */}

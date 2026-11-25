@@ -55,7 +55,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       const { session, tps, question, openFields, createdMsg } = action.payload;
       return {
         ...state,
-        phase: question ? 'interview' : 'ready',
+        phase: question ? 'interview' : (tps.length > 0 ? 'ready' : 'interview'),
         session,
         tps,
         question,

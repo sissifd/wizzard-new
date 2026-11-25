@@ -1,0 +1,52 @@
+{
+  "name": "tp-wizard-backend",
+  "version": "0.0.1",
+  "description": "SAP CAP backend for railway-switch Technical-Place wizard (DB InfraGO)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@sap/cds": "^10.2.2"
+  },
+  "devDependencies": {
+    "@cap-js/cds-test": "^1.0.2",
+    "@cap-js/sqlite": "^3.1.3",
+    "jest": "^30.5.2"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testTimeout": 30000
+  },
+  "cds": {
+    "requires": {
+      "auth": {
+        "kind": "mocked",
+        "users": {
+          "instandhalter": {
+            "password": "initial",
+            "roles": ["Instandhalter"]
+          },
+          "approver": {
+            "password": "initial",
+            "roles": ["Approver"]
+          }
+        }
+      },
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": ":memory:"
+        }
+      }
+    },
+    "agents": {
+      "quotas": {
+        "maxIncomingMessageLength": 500
+      }
+    }
+  }
+}

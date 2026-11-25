@@ -37,7 +37,10 @@ describe('WizardApi', () => {
     fetchMock({ error: { message: '"abc" ist ungültig für radius: erwartet eine Zahl' } }, 400);
     await expect(
       WizardApi.submitAnswer('s', 'radius', 'abc', 'human-confirmed')
-    ).rejects.toMatchObject({ status: 400 });
+    ).rejects.toMatchObject({
+      status: 400,
+      message: '"abc" ist ungültig für radius: erwartet eine Zahl',
+    });
   });
 
   it('createSession posts to /wizard/createSession', async () => {

@@ -61,6 +61,7 @@ export default function TpPanel({ tps, session, openFields, prevTpKeys }: TpPane
             label={t('instandhalter.kpiOpen')}
             value={hasSession ? String(kpis.open) : '–'}
             tone={hasSession ? (kpis.open > 0 ? 'critical' : 'positive') : 'neutral'}
+            testId="kpi-open"
           />
         </div>
         {isEwl && (

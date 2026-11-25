@@ -1,4 +1,5 @@
-import { Avatar } from '@ui5/webcomponents-react';
+import { Avatar, Button } from '@ui5/webcomponents-react';
+import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 import { ChatBubble } from '@tpw/shared/src/ui/ChatBubble';
 import { t } from '@tpw/shared/src/i18n/index';
 import { WizardApi } from '@tpw/shared/src/api/client';
@@ -10,6 +11,12 @@ import QuestionCard from './QuestionCard';
 import AnswerBar from './AnswerBar';
 import ChatInput from './ChatInput';
 import '@ui5/webcomponents-icons/dist/ai.js';
+import '@ui5/webcomponents-icons/dist/lead.js';
+
+const DemoPlayer =
+  import.meta.env.VITE_FEATURE_DEMO_GOLDEN === '1'
+    ? () => import('../dev/demo').then((m) => m.playGoldenDemo)
+    : null;
 
 interface ChatPanelProps {
   state: AppState;
@@ -37,6 +44,7 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     gap: '4px',
+    flex: 1,
   } as React.CSSProperties,
   title: {
     fontSize: '14px',
@@ -102,6 +110,7 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
           openFields,
           userText,
           ackText,
+          isDefault: source === 'agent-default',
         },
       });
 
@@ -118,6 +127,19 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
       const message =
         err instanceof BackendError ? err.message : String(err);
       dispatch({ type: 'ADD_MSG', payload: { kind: 'error', text: message } });
+    }
+  };
+
+  const handleDemo = async () => {
+    if (!session || !DemoPlayer) return;
+    try {
+      const play = await DemoPlayer();
+      await play(session.sessionId, dispatch, state);
+    } catch (err) {
+      dispatch({
+        type: 'ADD_MSG',
+        payload: { kind: 'error', text: `Demo error: ${String(err)}` },
+      });
     }
   };
 
@@ -140,6 +162,17 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
           <p style={styles.title}>{t('instandhalter.chatTitle')}</p>
           <p style={styles.subtitle}>{t('instandhalter.chatSubtitle')}</p>
         </div>
+        {DemoPlayer !== null && session !== null && (
+          <Button
+            design={ButtonDesign.Transparent}
+            icon="lead"
+            accessibleName={t('instandhalter.demo')}
+            tooltip={t('instandhalter.demoTooltip')}
+            onClick={() => void handleDemo()}
+          >
+            {t('instandhalter.demo')}
+          </Button>
+        )}
       </div>
       <div style={styles.messages}>
         <ChatBubble kind="bot">{t('instandhalter.greeting')}</ChatBubble>

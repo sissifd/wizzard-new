@@ -2,6 +2,7 @@
 
 interface ImportMetaEnv {
   readonly VITE_GALLERY?: string;
+  readonly VITE_FEATURE_DEMO_GOLDEN?: string;
 }
 
 interface ImportMeta {

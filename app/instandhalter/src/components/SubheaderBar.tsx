@@ -13,6 +13,7 @@ interface SubheaderBarProps {
   phase: Phase;
   session: SessionRow | null;
   submittable?: boolean;
+  onSubmitClick?: () => void;
 }
 
 function phaseToStatus(phase: Phase): UIStatus {
@@ -28,7 +29,12 @@ function phaseToStatus(phase: Phase): UIStatus {
   }
 }
 
-export default function SubheaderBar({ phase, session, submittable = false }: SubheaderBarProps) {
+export default function SubheaderBar({
+  phase,
+  session,
+  submittable = false,
+  onSubmitClick,
+}: SubheaderBarProps) {
   const title =
     session !== null
       ? t('instandhalter.switchTitle', {
@@ -61,6 +67,7 @@ export default function SubheaderBar({ phase, session, submittable = false }: Su
             disabled={!submittable}
             accessibleName={t('instandhalter.submit')}
             tooltip={t('instandhalter.submit')}
+            onClick={onSubmitClick}
           >
             {t('instandhalter.submit')}
           </Button>

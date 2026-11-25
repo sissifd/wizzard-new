@@ -14,6 +14,7 @@ export interface AppState {
   openFields: string[];
   messages: ChatMsg[];
   prevTpKeys: Set<string>;
+  defaultsCount: number;
 }
 
 export type AppAction =
@@ -35,6 +36,7 @@ export type AppAction =
         openFields: string[];
         userText: string;
         ackText: string;
+        isDefault?: boolean;
       };
     }
   | { type: 'SUBMITTED' }
@@ -49,6 +51,7 @@ export function initialState(): AppState {
     openFields: [],
     messages: [],
     prevTpKeys: new Set(),
+    defaultsCount: 0,
   };
 }
 
@@ -67,7 +70,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       };
     }
     case 'ANSWERED': {
-      const { tps, question, openFields, userText, ackText } = action.payload;
+      const { tps, question, openFields, userText, ackText, isDefault } = action.payload;
       return {
         ...state,
         phase: phaseOf({
@@ -81,6 +84,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         tps,
         question,
         openFields,
+        defaultsCount: state.defaultsCount + (isDefault ? 1 : 0),
         messages: [
           ...state.messages,
           { kind: 'user', text: userText },
@@ -88,8 +92,12 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         ],
       };
     }
-    case 'SUBMITTED':
-      return { ...state, phase: 'submitted' };
+    case 'SUBMITTED': {
+      const session = state.session
+        ? { ...state.session, status: 'submitted' }
+        : state.session;
+      return { ...state, phase: 'submitted', session };
+    }
     case 'ADD_MSG':
       return { ...state, messages: [...state.messages, action.payload] };
     default:

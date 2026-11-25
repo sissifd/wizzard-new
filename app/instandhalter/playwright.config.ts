@@ -19,7 +19,7 @@ export default defineConfig({
       command: 'npm run build && npm run preview',
       cwd: '.',
       url: 'http://localhost:4173',
-      env: { VITE_GALLERY: '1', PATH: process.env.PATH ?? '' },
+      env: { VITE_GALLERY: '1', VITE_FEATURE_DEMO_GOLDEN: '1', PATH: process.env.PATH ?? '' },
       timeout: 120_000,
       reuseExistingServer: !process.env.CI,
     },

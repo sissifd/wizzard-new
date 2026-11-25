@@ -7,9 +7,10 @@
   },
   "scripts": {
     "start": "cds-serve",
-    "test": "jest"
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest"
   },
   "dependencies": {
+    "@cap-js/agents": "^0.9.11",
     "@sap/cds": "^10.2.2"
   },
   "devDependencies": {
@@ -28,11 +29,15 @@
         "users": {
           "instandhalter": {
             "password": "initial",
-            "roles": ["Instandhalter"]
+            "roles": [
+              "Instandhalter"
+            ]
           },
           "approver": {
             "password": "initial",
-            "roles": ["Approver"]
+            "roles": [
+              "Approver"
+            ]
           }
         }
       },

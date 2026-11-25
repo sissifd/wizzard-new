@@ -2,7 +2,7 @@
 
 const cds = require('@sap/cds');
 
-const { GET, POST } = cds.test(__dirname + '/..');
+const { GET, POST, PATCH } = cds.test(__dirname + '/..');
 
 const AUTH = { auth: { username: 'instandhalter', password: 'initial' } };
 const WRONG_ROLE_AUTH = { auth: { username: 'approver', password: 'initial' } };
@@ -47,6 +47,18 @@ describe('WizardService — Anlage-Flow (Instandhalter)', () => {
   let sessionId;
 
   // ── Auth rejection ─────────────────────────────────────────────────────────
+
+  test('direct PATCH on Sessions is rejected (read-only projection)', async () => {
+    // The Sessions projection is @readonly — direct OData writes must be blocked.
+    try {
+      await PATCH('/wizard/Sessions/nonexistent-id', { status: 'approved' }, AUTH);
+      throw new Error('expected 4xx but request succeeded');
+    } catch (err) {
+      const status = err.status ?? err.response?.status;
+      expect(status).toBeGreaterThanOrEqual(400);
+      expect(status).toBeLessThan(500);
+    }
+  });
 
   test('unauthenticated request is rejected with 401', async () => {
     try {

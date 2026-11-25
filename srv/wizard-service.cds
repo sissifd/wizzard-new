@@ -8,9 +8,9 @@ service WizardService @(path: '/wizard') {
   @readonly entity Regeln       as projection on wizard.Regeln;
   @readonly entity ForlaPlaetze as projection on wizard.ForlaPlaetze;
 
-  // Sessions — plain projection (no draft; approve via Task 6 ApproveService)
-  entity Sessions     as projection on wizard.WizardSession;
-  entity SessionAnswers as projection on wizard.SessionAnswer;
+  // Sessions — read-only via OData; writes happen only through the explicit actions.
+  @readonly entity Sessions     as projection on wizard.WizardSession;
+  @readonly entity SessionAnswers as projection on wizard.SessionAnswer;
 
   // DerivedTPs — read-only snapshot of the TP structure
   @readonly entity DerivedTPs as projection on wizard.DerivedTP;

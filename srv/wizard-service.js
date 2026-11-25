@@ -187,7 +187,34 @@ module.exports = (srv) => {
     for (const d of defaults) {
       if (!answeredIds.has(d.questionId)) {
         session.answers.push({ questionId: d.questionId, answer: d.defaultAnswer, source: 'agent-default', agentProposal: null });
+        answeredIds.add(d.questionId);
         defaultedCount++;
+      }
+    }
+
+    // Iteratively fill remaining visible required fields with type-appropriate defaults
+    {
+      let safety = 0;
+      while (safety++ < 20) {
+        const { offeneAngaben: open } = ableitenTps(katalog, session);
+        if (open.length === 0) break;
+        let changed = false;
+        for (const id of open) {
+          if (answeredIds.has(id)) continue;
+          const e = katalog.eingaben.find(x => x.ID === id);
+          if (!e) continue;
+          let val;
+          if (e.typ === 'JaNein') val = 'Nein';
+          else if (e.typ === 'Menge') val = '0';
+          else if (e.typ === 'Auswahl' && e.werte) val = e.werte.split(';')[0];
+          if (val !== undefined) {
+            session.answers.push({ questionId: id, answer: val, source: 'agent-default', agentProposal: null });
+            answeredIds.add(id);
+            defaultedCount++;
+            changed = true;
+          }
+        }
+        if (!changed) break;
       }
     }
 

@@ -39,7 +39,16 @@
       "db": {
         "kind": "sqlite",
         "credentials": {
-          "url": ":memory:"
+          "url": "db.sqlite"
+        }
+      }
+    },
+    "[test]": {
+      "requires": {
+        "db": {
+          "credentials": {
+            "url": ":memory:"
+          }
         }
       }
     },

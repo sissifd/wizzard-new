@@ -1,0 +1,20 @@
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main-columns {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  padding: 16px;
+  flex: 1;
+  align-items: flex-start;
+}
+
+@media (max-width: 1024px) {
+  .main-columns {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,61 @@
+using { tp.wizard as wizard } from '../db/schema';
+
+@(requires: 'Instandhalter')
+service WizardService @(path: '/wizard') {
+
+  // Read-only reference data (Regelwerk-Katalog)
+  @readonly entity Eingaben     as projection on wizard.Eingaben;
+  @readonly entity Regeln       as projection on wizard.Regeln;
+  @readonly entity ForlaPlaetze as projection on wizard.ForlaPlaetze;
+
+  // Sessions — plain projection (no draft; approve via Task 6 ApproveService)
+  entity Sessions     as projection on wizard.WizardSession;
+  entity SessionAnswers as projection on wizard.SessionAnswer;
+
+  // DerivedTPs — read-only snapshot of the TP structure
+  @readonly entity DerivedTPs as projection on wizard.DerivedTP;
+
+  // ── Anlage-Flow: create, answer, preview, submit ───────────────────────────
+
+  action createSession(
+    ds100         : String,
+    switchNumber  : String,
+    basicForm     : String,
+    fertigmeldung : String
+  ) returns {
+    sessionId    : String;
+    message      : String;
+  };
+
+  action submitAnswer(
+    sessionId    : String,
+    questionId   : String,
+    answer       : String,
+    source       : String   // auto|agent-default|human-confirmed|human-corrected
+  ) returns {
+    sessionId    : String;
+    nextQuestion : String; // JSON
+    tpPreview    : String; // JSON
+  };
+
+  action submitSession(
+    sessionId    : String
+  ) returns {
+    sessionId    : String;
+    message      : String;
+  };
+
+  action bulkSubmitWithDefaults(
+    sessionId    : String
+  ) returns {
+    sessionId      : String;
+    defaultedCount : Integer;
+    status         : String;
+    message        : String;
+  };
+
+  function getSmartDefaults(basicForm : String) returns String; // JSON array
+  function getNextQuestion(sessionId : String)  returns String; // JSON
+  function getTPPreview(sessionId    : String)  returns String; // JSON
+  function getOpenFields(sessionId   : String)  returns String; // JSON
+}

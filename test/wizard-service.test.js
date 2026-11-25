@@ -1,0 +1,121 @@
+'use strict';
+
+const cds = require('@sap/cds');
+
+const { GET, POST } = cds.test(__dirname + '/..');
+
+const AUTH = { auth: { username: 'instandhalter', password: 'initial' } };
+const WRONG_ROLE_AUTH = { auth: { username: 'approver', password: 'initial' } };
+
+// NRB_W806 golden answers — grundbauform comes from createSession(basicForm:'EWR'),
+// _betriebsstelle and _weichennummer go into ds100/switchNumber, so both are excluded here.
+const NRB_W806_ANSWERS = [
+  { questionId: 'radius', answer: '7000' },
+  { questionId: 'rueckbaustatus', answer: '0' },
+  { questionId: 'stw_bauform', answer: 'SELSL60N' },
+  { questionId: 'zgv_ve', answer: '8' },
+  { questionId: 'zgv_vsfa', answer: 'Ja' },
+  { questionId: 'zgv_fwip', answer: 'Nein' },
+  { questionId: 'zgv_rhs', answer: 'Nein' },
+  { questionId: 'zgv_ri', answer: 'Nein' },
+  { questionId: 'zgv_zp', answer: '7' },
+  { questionId: 'zgv_zp_vsfa', answer: 'Ja' },
+  { questionId: 'zgv_zpr', answer: '0' },
+  { questionId: 'zgv_zr', answer: '11' },
+  { questionId: 'zgv_hv', answer: '0' },
+  { questionId: 'zgv_dv', answer: '0' },
+  { questionId: 'hz_bauart', answer: '2' },
+  { questionId: 'hz_nh', answer: '0' },
+  { questionId: 'hz_ve', answer: '3' },
+  { questionId: 'hz_vsfa', answer: 'Ja' },
+  { questionId: 'hz_zr', answer: '3' },
+  { questionId: 'hz_hv', answer: '0' },
+  { questionId: 'rsa', answer: '2' },
+  { questionId: 'antrieb_art', answer: 'elektromechanisch' },
+  { questionId: 'zgv_wa', answer: '2' },
+  { questionId: 'zgv_prss', answer: 'Ja' },
+  { questionId: 'hz_wa', answer: '1' },
+  { questionId: 'wsig', answer: '1' },
+  { questionId: 'wsig_lp', answer: '1' },
+  { questionId: 'siwes', answer: 'Nein' },
+  { questionId: 'wue', answer: 'Ja' },
+  { questionId: 'iso_orte', answer: 'ZUBA-ZGV-L;ZUBA-ZGV-R;ZSBA-BSRLL;ZSBA-ZGHZL;ZSBA-BSRLR;ZSBA-ZGHZR;HZ-ABRLL--;HZ-ABRLR--' },
+  { questionId: 'heizung', answer: 'EEH' },
+];
+
+describe('WizardService — Anlage-Flow (Instandhalter)', () => {
+  let sessionId;
+
+  // ── Auth rejection ─────────────────────────────────────────────────────────
+
+  test('unauthenticated request is rejected with 401', async () => {
+    try {
+      await POST('/wizard/createSession', { ds100: 'X', switchNumber: '1', basicForm: 'EWR' });
+      throw new Error('expected 401 but request succeeded');
+    } catch (err) {
+      expect(err.status ?? err.response?.status).toBe(401);
+    }
+  });
+
+  test('wrong-role (Approver) request is rejected with 403', async () => {
+    try {
+      await POST('/wizard/createSession', { ds100: 'X', switchNumber: '1', basicForm: 'EWR' }, WRONG_ROLE_AUTH);
+      throw new Error('expected 403 but request succeeded');
+    } catch (err) {
+      expect(err.status ?? err.response?.status).toBe(403);
+    }
+  });
+
+  // ── Happy path ─────────────────────────────────────────────────────────────
+
+  test('createSession returns a sessionId', async () => {
+    const { data } = await POST(
+      '/wizard/createSession',
+      { ds100: 'NRB', switchNumber: '806', basicForm: 'EWR' },
+      AUTH,
+    );
+    expect(typeof data.sessionId).toBe('string');
+    expect(data.sessionId.length).toBeGreaterThan(0);
+    sessionId = data.sessionId;
+  });
+
+  test('submitAnswer for each golden answer — tpPreview grows to 110', async () => {
+    expect(sessionId).toBeDefined();
+    let lastCount = 0;
+    for (const { questionId, answer } of NRB_W806_ANSWERS) {
+      const { data } = await POST(
+        '/wizard/submitAnswer',
+        { sessionId, questionId, answer, source: 'human-confirmed' },
+        AUTH,
+      );
+      const tps = JSON.parse(data.tpPreview);
+      expect(tps.length).toBeGreaterThanOrEqual(lastCount);
+      lastCount = tps.length;
+    }
+    expect(lastCount).toBe(110);
+  });
+
+  test('submitSession persists session with status=submitted and derivedTPCount=110', async () => {
+    expect(sessionId).toBeDefined();
+
+    const { data } = await POST('/wizard/submitSession', { sessionId }, AUTH);
+    expect(data.sessionId).toBe(sessionId);
+
+    // Verify DB persistence
+    const { WizardSession, DerivedTP } = cds.entities('tp.wizard');
+    const session = await SELECT.one.from(WizardSession).where({ sessionId });
+    expect(session).not.toBeNull();
+    expect(session.status).toBe('submitted');
+    expect(session.derivedTPCount).toBe(110);
+
+    const tps = await SELECT.from(DerivedTP).where({ session_sessionId: sessionId });
+    expect(tps).toHaveLength(110);
+  });
+
+  test('getTPPreview returns 110 TPs for the submitted session', async () => {
+    expect(sessionId).toBeDefined();
+    const { data } = await GET(`/wizard/getTPPreview(sessionId='${sessionId}')`, AUTH);
+    const tps = JSON.parse(data.value);
+    expect(tps).toHaveLength(110);
+  });
+});

@@ -134,6 +134,8 @@ module.exports = class ApproveService extends cds.ApplicationService {
           submittedAt: session.submittedAt,
           approvedAt: session.approvedAt,
           creationResult: session.creationResult,
+          createdBy: session.createdBy || '',
+          reviewComment: session.reviewComment || null,
         })
       );
 
@@ -222,6 +224,11 @@ module.exports = class ApproveService extends cds.ApplicationService {
 
       const { tps } = ableitenTps(katalog, session);
       await _upsertDerivedTPs(db, sessionId, tps);
+      await db.run(
+        UPDATE('tp.wizard.WizardSession')
+          .set({ answersJson: JSON.stringify(session.answers), derivedTPCount: tps.length })
+          .where({ sessionId }),
+      );
 
       return { sessionId, questionId, tpPreview: JSON.stringify(tps) };
     });

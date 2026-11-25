@@ -13,10 +13,20 @@ service WizardService @(path: '/wizard') {
   @(restrict: [{ grant: 'READ', to: 'Instandhalter', where: 'createdBy = $user' }])
   entity Sessions as projection on wizard.WizardSession;
 
-  @readonly entity SessionAnswers as projection on wizard.SessionAnswer;
+  @readonly
+  @(restrict: [
+    { grant: 'READ', to: 'Instandhalter', where: 'session.createdBy = $user' },
+    { grant: 'READ', to: 'Approver' }
+  ])
+  entity SessionAnswers as projection on wizard.SessionAnswer;
 
   // DerivedTPs — read-only snapshot of the TP structure
-  @readonly entity DerivedTPs as projection on wizard.DerivedTP;
+  @readonly
+  @(restrict: [
+    { grant: 'READ', to: 'Instandhalter', where: 'session.createdBy = $user' },
+    { grant: 'READ', to: 'Approver' }
+  ])
+  entity DerivedTPs as projection on wizard.DerivedTP;
 
   // ── Anlage-Flow: create, answer, preview, submit ───────────────────────────
 

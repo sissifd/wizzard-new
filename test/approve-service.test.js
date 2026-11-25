@@ -176,3 +176,52 @@ describe('createSession — Approver access (gap h)', () => {
     expect(data.sessionId.length).toBeGreaterThan(0);
   });
 });
+
+describe('approve — data integrity after approval (reviewer fixes)', () => {
+  let integritySessionId;
+  beforeAll(async () => {
+    const { data } = await POST('/wizard/createSession', { ds100: 'NRB', switchNumber: '870', basicForm: 'EWR' }, AUTH_INSTANDHALTER);
+    integritySessionId = data.sessionId;
+    await POST('/wizard/bulkSubmitWithDefaults', { sessionId: integritySessionId }, AUTH_INSTANDHALTER);
+  });
+
+  test('after approve, session still visible to creating Instandhalter via Sessions projection', async () => {
+    // approve the session
+    await POST('/approve/approve', { sessionId: integritySessionId }, AUTH);
+    // The Instandhalter must still be able to see it (createdBy not wiped)
+    const { WizardSession } = cds.entities('tp.wizard');
+    const row = await SELECT.one.from(WizardSession).where({ sessionId: integritySessionId });
+    expect(row).not.toBeNull();
+    expect(row.createdBy).toBe('instandhalter');
+  });
+});
+
+describe('answersJson consistency after edit path (reviewer fixes)', () => {
+  let editSessionId;
+  beforeAll(async () => {
+    const { data: c } = await POST('/wizard/createSession', { ds100: 'NRB', switchNumber: '871', basicForm: 'EWR' }, AUTH_INSTANDHALTER);
+    editSessionId = c.sessionId;
+    await POST('/wizard/bulkSubmitWithDefaults', { sessionId: editSessionId }, AUTH_INSTANDHALTER);
+    await POST('/approve/reject', { sessionId: editSessionId, reviewComment: 'Test' }, AUTH);
+  });
+
+  test('submitAnswer on editing session updates answersJson in DB', async () => {
+    await POST('/wizard/submitAnswer', { sessionId: editSessionId, questionId: 'zgv_vsfa', answer: 'Ja', source: 'human-corrected' }, AUTH_INSTANDHALTER);
+    const { WizardSession } = cds.entities('tp.wizard');
+    const row = await SELECT.one.from(WizardSession).where({ sessionId: editSessionId });
+    const answers = JSON.parse(row.answersJson || '[]');
+    const a = answers.find((x) => x.questionId === 'zgv_vsfa');
+    expect(a).toBeDefined();
+    expect(a.answer).toBe('Ja');
+  });
+
+  test('updateAnswer updates answersJson in DB', async () => {
+    await POST('/approve/updateAnswer', { sessionId: editSessionId, questionId: 'zgv_vsfa', answer: 'Nein', source: 'thomas-edited' }, AUTH);
+    const { WizardSession } = cds.entities('tp.wizard');
+    const row = await SELECT.one.from(WizardSession).where({ sessionId: editSessionId });
+    const answers = JSON.parse(row.answersJson || '[]');
+    const a = answers.find((x) => x.questionId === 'zgv_vsfa');
+    expect(a).toBeDefined();
+    expect(a.answer).toBe('Nein');
+  });
+});

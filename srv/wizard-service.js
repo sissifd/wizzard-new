@@ -107,6 +107,7 @@ module.exports = (srv) => {
   srv.on('submitAnswer', async (req) => {
     const { sessionId, questionId, answer, source } = req.data;
     const resolvedSource = source || 'human-confirmed';
+    const wasInMemory = SESSION_STORE.has(sessionId);
     const session = await _getSession(sessionId);
     if (!session) return req.error(404, `Session ${sessionId} nicht gefunden`);
     if (!['open', 'editing'].includes(session.status)) return req.error(409, 'Session ist bereits abgeschlossen');
@@ -121,8 +122,6 @@ module.exports = (srv) => {
       req.data.answer = norm;
     }
     const normalizedAnswer = req.data.answer;
-
-    const wasInMemory = SESSION_STORE.has(sessionId);
 
     const existingIdx = session.answers.findIndex((a) => a.questionId === questionId);
     if (existingIdx >= 0) {
@@ -152,6 +151,12 @@ module.exports = (srv) => {
           beleg: null,
           agentProposal: null,
         }),
+      );
+      const { tps: tpsForSync } = ableitenTps(katalog, session);
+      await db.run(
+        UPDATE('tp.wizard.WizardSession')
+          .set({ answersJson: JSON.stringify(session.answers), derivedTPCount: tpsForSync.length })
+          .where({ sessionId }),
       );
     }
 

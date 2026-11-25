@@ -2,6 +2,7 @@ import { Dialog, Bar, Button, MessageStrip, Text } from '@ui5/webcomponents-reac
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 import MessageStripDesign from '@ui5/webcomponents/dist/types/MessageStripDesign.js';
 import { t } from '@tpw/shared/src/i18n/index';
+import { rootKey } from '@tpw/shared/src/domain/tp';
 import type { SessionRow, TP } from '@tpw/shared/src/api/types';
 
 interface SubmitDialogProps {
@@ -37,9 +38,7 @@ export function SubmitDialog({
   onConfirm,
   onCancel,
 }: SubmitDialogProps) {
-  const rootKey = session.ds100
-    ? `${session.ds100}-----WE---${session.switchNumber}`
-    : session.switchNumber;
+  const rk = rootKey(session.ds100, session.switchNumber);
 
   return (
     <Dialog
@@ -72,7 +71,7 @@ export function SubmitDialog({
     >
       <div style={styles.body}>
         <Text>
-          {t('instandhalter.submitDialogText', { rootKey, count: tps.length })}
+          {t('instandhalter.submitDialogText', { rootKey: rk, count: tps.length })}
         </Text>
         {defaultsCount > 0 && (
           <MessageStrip

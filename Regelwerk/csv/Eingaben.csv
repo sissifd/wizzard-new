@@ -1,0 +1,42 @@
+ID;bereich;frage;typ;werte;sichtbarWenn;formel;vorgabe;hauptquelle;fuerTpNoetig;beleg
+grundbauform;Grunddaten;Welche Grundbauform hat die Weiche?;Auswahl;"EWR;EWL";;;;Dokument;True;FK Z4
+radius;Grunddaten;Welchen Radius hat die Weiche?;Zahl;;;;;Dokument;False;FK Z5
+rueckbaustatus;Grunddaten;Rückbaustatus;Auswahl;"0;1;2;3;4;5;6;7;9";;;0;Vorgabe;False;"FK Z6; Rückbau ist nicht im Hackathon-Scope"
+stw_bauform;Grunddaten;Stellwerksbauform;Text;;;;;Stammdaten;False;"FK Z7; nur Hinweis für Isolierstöße"
+zgv_ve;Zungenvorrichtung;Wie viele Verschlussebenen hat die Zungenvorrichtung?;Menge;;;;;Dokument;True;FK Z11
+zgv_vsfa;Zungenvorrichtung;Haben die Verschlussebenen eine Verschlussfachabdeckung?;JaNein;;zgv_ve GE 1;;;Dokument;True;FK Z14
+zgv_fwip;Zungenvorrichtung;Ist eine Federwippe vorhanden?;JaNein;;;;Nein;Vorgabe;True;FK Z15
+zgv_rhs;Zungenvorrichtung;Ist ein Riegelhandschloss vorhanden?;JaNein;;;;Nein;Vorgabe;True;FK Z16
+zgv_ri;Zungenvorrichtung;Ist ein mechanischer Riegel vorhanden?;JaNein;;;;Nein;Vorgabe;True;FK Z17
+zgv_zp;Zungenvorrichtung;Wie viele Zungenprüfkontakte gibt es?;Menge;;;;;Dokument;True;FK Z18
+zgv_zp_vsfa;Zungenvorrichtung;Haben die Zungenprüfkontakte eine Fachabdeckung?;JaNein;;zgv_zp GE 1;;;Dokument;True;FK Z19
+zgv_zpr;Zungenvorrichtung;Wie viele mechanische Zungenprüfer gibt es?;Menge;;;;0;Vorgabe;True;FK Z20
+zgv_zr;Zungenvorrichtung;Wie viele Zungenrollvorrichtungspaare gibt es?;Menge;;;;;Dokument;True;FK Z21
+zgv_hv;Zungenvorrichtung;Wie viele fest angebaute Handverschlüsse gibt es?;Menge;;;;0;Vorgabe;True;FK Z22
+zgv_dv;Zungenvorrichtung;Wie viele Dauerverschlüsse gibt es?;Menge;;;;0;Vorgabe;True;FK Z23
+hz_bauart;Herzstück;Welche Herzstückbauart hat die Weiche?;Auswahl;"0;1;2;3;4;5;6";;;;Dokument;True;"FK Z26; Werte = O_HERZSTUECKBAUART, Bedeutung je Wert offen"
+hz_beweglich;Herzstück;Herzstück beweglich;JaNein;;;"hz_bauart BT 1;2";;Regel;True;Migrationsregeln 00012–00031
+hz_nh;Herzstück;Wie viele bewegliche Niederhalter gibt es?;Menge;;hz_beweglich EQ Ja;;0;Vorgabe;True;FK Z27
+hz_ve;Herzstück;Wie viele Verschlussebenen hat das Herzstück?;Menge;;hz_beweglich EQ Ja;;;Dokument;True;FK Z28
+hz_vsfa;Herzstück;Haben die Hz-Verschlussebenen eine Verschlussfachabdeckung?;JaNein;;hz_beweglich EQ Ja UND hz_ve GE 1;;;Dokument;True;"FK Z31; Beispiel NRB_W806 hat sie nur an Ebene 1 und 2 (Klärung)"
+hz_zr;Herzstück;Wie viele Herzstückrollvorrichtungspaare gibt es?;Menge;;"hz_bauart IN 1;2;4";;;Dokument;True;FK Z32
+hz_hv;Herzstück;Wie viele fest angebaute Handverschlüsse am Herzstück gibt es?;Menge;;hz_beweglich EQ Ja;;0;Vorgabe;True;FK Z33
+rsa;Radlenker;Wie viele Radsensoren für die Auffahrortung gibt es?;Menge;;hz_beweglich EQ Ja;;0;Vorgabe;True;"FK Z36; Beispiel NRB_W806: Anzahl 2, aber nur ein TP (Klärung)"
+antrieb_art;Antrieb;Welche Art von Antrieb hat die Weiche?;Auswahl;"elektromechanisch;hydraulisch";;;elektromechanisch;Vorgabe;True;FK Z37
+hydraulisch;Antrieb;Antrieb hydraulisch;JaNein;;;antrieb_art EQ hydraulisch;;Regel;True;FK Z43–Z48
+zgv_wa;Antrieb;Wie viele Antriebe hat die Zungenvorrichtung?;Menge;;;;;Dokument;True;FK Z38
+zgv_ueg;Antrieb;Übertragungsgestänge Zungenvorrichtung;JaNein;;;zgv_wa GE 1 UND zgv_ve GT @zgv_wa;;Regel;True;"Migrationsregel 00097 (Operator SO); FK Z39"
+zgv_prss;Antrieb;Ist ein abschließbarer Prüferschieber vorhanden?;JaNein;;zgv_wa GE 1;;;Dokument;True;FK Z40
+hz_wa;Antrieb;Wie viele Antriebe hat das Herzstück?;Menge;;hz_beweglich EQ Ja;;;Dokument;True;FK Z41
+hz_ueg;Antrieb;Übertragungsgestänge Herzstück;JaNein;;;hz_beweglich EQ Ja UND hz_wa GE 1 UND hz_ve GT @hz_wa;;Regel;True;"Migrationsregel 00031 (Operator SO); FK Z42"
+wsig;Weichensignal;Wie viele Weichensignale gibt es?;Menge;;;;;Dokument;True;FK Z52
+wsig_lp;Weichensignal;Wie viele Lichtpunkte hat jedes Weichensignal?;Menge;;wsig GE 1;;0;Vorgabe;True;"FK Z53; Migrationsregeln 00046–00054 zählen anders (Klärung)"
+siwes;Weichensteuerung;Ist eine dezentrale Weichensteuerung vorhanden?;JaNein;;;;Nein;Vorgabe;True;FK Z54
+wue;Weichenüberwachung;Ist eine Weichenüberwachungseinrichtung vorhanden?;JaNein;;;;;Dokument;True;FK Z55
+gleis_orte;Gleisstücke;An welchen Stellen gibt es Gleisstücke?;Einbauorte;"WGWA-;WGESA;WGESB";;;;Mensch;True;FK Z92, Z95, Z98
+pr_orte;Prellbock;An welchen Gleisstücken steht ein Prellbock?;Einbauorte;"WGWA-;WGESA;WGESB";;;;Mensch;True;"FK Z83–Z85; setzt Gleisstück voraus (Annahme)"
+pr_sh0;Prellbock;An welchen Prellböcken steht ein Sh0-Signal?;Einbauorte;"WGWA-;WGESA;WGESB";;;;Mensch;True;FK Z86–Z88
+pr_sh2;Prellbock;An welchen Prellböcken steht ein Sh2-Signal?;Einbauorte;"WGWA-;WGESA;WGESB";;;;Mensch;True;FK Z89–Z91
+hav_orte;Hemmschuhauswurfvorrichtung;Wo sind Hemmschuhauswurfvorrichtungen eingebaut?;Einbauorte;"WGWA-SWAL-;WGWA-SWAR-;ZSBA-BSRLL;ZSBA-BSRLR;WGESASWEL-;WGESASWER-;WGESBSWEL-;WGESBSWER-";;;;Mensch;True;FK Z75–Z82
+iso_orte;Isolierstöße;Wo sind Isolierstöße eingebaut?;Einbauorte;"WGWA-SWAL-;WGWA-SWAR-;ZUBA-ZGV-L;ZUBA-ZGV-R;ZSBA-BSRLL;ZSBA-ZGHZL;ZSBA-BSRLR;ZSBA-ZGHZR;HZ-ABRLL--;HZ-ABRLR--;WGESASWEL-;WGESASWER-;WGESBSWEL-;WGESBSWER-";;;;Mensch;True;"FK Z61–Z74; Migration: Einbauort nicht ermittelbar (ZR3N2WETPMAN)"
+heizung;Weichenheizung;Welche Weichenheizung hat die Weiche?;Auswahl;"keine;EEH;GHE;ODH;OUH;SOELH;SPH";;;;Dokument;True;"FK Z102–Z107; EEH = elektrisch, übrige Codes: Bezeichnung offen"

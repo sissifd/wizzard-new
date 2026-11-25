@@ -65,7 +65,7 @@ export function ProgressDialog({ open, title, steps, onClose }: ProgressDialogPr
     <Dialog
       open={open}
       headerText={title}
-      onClose={onClose}
+      onClose={() => { if (done) onClose(); }}
       footer={
         <Bar
           design="Footer"

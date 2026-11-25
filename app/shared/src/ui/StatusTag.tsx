@@ -17,6 +17,7 @@ export type UIStatus =
 
 interface StatusTagProps {
   status: UIStatus;
+  'data-testid'?: string;
 }
 
 const designMap: Record<UIStatus, TagDesign> = {
@@ -33,9 +34,9 @@ const designMap: Record<UIStatus, TagDesign> = {
   needsFix: TagDesign.Negative,
 };
 
-export function StatusTag({ status }: StatusTagProps) {
+export function StatusTag({ status, ...rest }: StatusTagProps) {
   return (
-    <Tag design={designMap[status]}>
+    <Tag design={designMap[status]} {...rest}>
       {t(`status.${status}`)}
     </Tag>
   );

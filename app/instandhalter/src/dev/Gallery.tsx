@@ -5,7 +5,6 @@ import { ChatBubble } from '@tpw/shared/src/ui/ChatBubble';
 import { StatusTag, type UIStatus } from '@tpw/shared/src/ui/StatusTag';
 import { AOTag } from '@tpw/shared/src/ui/AOTag';
 import { ProgressDialog } from '@tpw/shared/src/ui/ProgressDialog';
-import { t } from '@tpw/shared/src/i18n/index';
 
 const ALL_STATUSES: UIStatus[] = [
   'draft', 'open', 'ready', 'rejected', 'submitted',
@@ -39,14 +38,6 @@ const chatColumn: React.CSSProperties = {
   gap: '8px',
 };
 
-/** Invisible overlay so Playwright toHaveText reads plain text without shadow-DOM noise. */
-const overlay: React.CSSProperties = {
-  position: 'absolute',
-  inset: 0,
-  opacity: 0,
-  pointerEvents: 'none',
-};
-
 export function Gallery() {
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -78,28 +69,19 @@ export function Gallery() {
         <ChatBubble kind="done">Alle Angaben sind erfasst.</ChatBubble>
       </div>
 
-      {/* StatusTag — testid on a plain-text overlay so toHaveText reads cleanly */}
+      {/* StatusTag — data-testid forwarded to the ui5-tag element */}
       <div style={row}>
         {ALL_STATUSES.map((s) => (
-          <span key={s} style={{ position: 'relative', display: 'inline-block' }}>
-            <StatusTag status={s} />
-            <span data-testid={`status-${s}`} style={overlay}>{t(`status.${s}`)}</span>
-          </span>
+          <StatusTag key={s} status={s} data-testid={`status-${s}`} />
         ))}
       </div>
 
-      {/* AOTag */}
+      {/* AOTag — data-testid forwarded to the ui5-tag element */}
       <div style={row}>
-        <span style={{ position: 'relative', display: 'inline-block' }}>
-          <AOTag automatic={true} />
-          <span data-testid="ao-a" style={overlay}>{t('common.tagA')}</span>
-        </span>
-        <span style={{ position: 'relative', display: 'inline-block' }}>
-          <AOTag automatic={false} />
-          <span data-testid="ao-o" style={overlay}>{t('common.tagO')}</span>
-        </span>
-        <span data-testid="ao-new-a"><AOTag automatic={true} isNew /></span>
-        <span data-testid="ao-new-o"><AOTag automatic={false} isNew /></span>
+        <AOTag automatic={true} data-testid="ao-a" />
+        <AOTag automatic={false} data-testid="ao-o" />
+        <AOTag automatic={true} isNew data-testid="ao-new-a" />
+        <AOTag automatic={false} isNew data-testid="ao-new-o" />
       </div>
 
       {/* ProgressDialog trigger */}

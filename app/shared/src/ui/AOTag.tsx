@@ -5,25 +5,26 @@ import { t } from '@tpw/shared/src/i18n/index';
 interface AOTagProps {
   automatic: boolean;
   isNew?: boolean;
+  'data-testid'?: string;
 }
 
-export function AOTag({ automatic, isNew }: AOTagProps) {
+export function AOTag({ automatic, isNew, ...rest }: AOTagProps) {
   if (isNew) {
     return (
-      <Tag design={TagDesign.Positive} hideStateIcon>
+      <Tag design={TagDesign.Positive} hideStateIcon {...rest}>
         {t(automatic ? 'common.tagNewA' : 'common.tagNewO')}
       </Tag>
     );
   }
   if (automatic) {
     return (
-      <Tag design={TagDesign.Information} hideStateIcon>
+      <Tag design={TagDesign.Information} hideStateIcon {...rest}>
         {t('common.tagA')}
       </Tag>
     );
   }
   return (
-    <Tag design={TagDesign.Set2} colorScheme="6" hideStateIcon>
+    <Tag design={TagDesign.Set2} colorScheme="6" hideStateIcon {...rest}>
       {t('common.tagO')}
     </Tag>
   );

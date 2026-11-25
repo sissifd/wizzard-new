@@ -1,9 +1,17 @@
+import { lazy, Suspense } from 'react';
 import Shell from './components/Shell';
-import { Gallery } from './dev/Gallery';
+
+const GalleryLazy = import.meta.env.VITE_GALLERY === '1'
+  ? lazy(() => import('./dev/Gallery').then((m) => ({ default: m.Gallery })))
+  : null;
 
 export default function App() {
-  if (window.location.pathname === '/_gallery') {
-    return <Gallery />;
+  if (GalleryLazy && window.location.pathname === '/_gallery') {
+    return (
+      <Suspense fallback={null}>
+        <GalleryLazy />
+      </Suspense>
+    );
   }
   return <Shell />;
 }

@@ -1,4 +1,5 @@
 import type { Phase, Question, SessionRow, TP } from '@tpw/shared/src/api/types';
+import { phaseOf } from '@tpw/shared/src/domain/phase';
 
 export interface ChatMsg {
   kind: 'bot' | 'user' | 'ack' | 'error' | 'done';
@@ -67,7 +68,13 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       const { tps, question, openFields, userText, ackText } = action.payload;
       return {
         ...state,
-        phase: question || openFields.length > 0 ? 'interview' : 'ready',
+        phase: phaseOf({
+          hasSession: state.session !== null,
+          nextQuestion: question,
+          openCount: openFields.length,
+          tpCount: tps.length,
+          submitted: false,
+        }),
         tps,
         question,
         openFields,

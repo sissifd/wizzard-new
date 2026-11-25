@@ -1,9 +1,14 @@
 import { Avatar } from '@ui5/webcomponents-react';
 import { ChatBubble } from '@tpw/shared/src/ui/ChatBubble';
 import { t } from '@tpw/shared/src/i18n/index';
+import { WizardApi } from '@tpw/shared/src/api/client';
+import { BackendError } from '@tpw/shared/src/api/errors';
+import { newSuffixes } from '@tpw/shared/src/domain/tp';
 import type { AppState, AppAction } from '../state';
 import StartForm from './StartForm';
 import QuestionCard from './QuestionCard';
+import AnswerBar from './AnswerBar';
+import ChatInput from './ChatInput';
 import '@ui5/webcomponents-icons/dist/ai.js';
 
 interface ChatPanelProps {
@@ -52,7 +57,72 @@ const styles = {
 };
 
 export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
-  const { phase, messages, question } = state;
+  const { phase, messages, question, session, tps } = state;
+
+  const handleSubmit = async (value: string, source: string = 'human-confirmed') => {
+    if (!session || !question) return;
+
+    const prevTps = tps;
+
+    try {
+      const { nextQuestion, tpPreview } = await WizardApi.submitAnswer(
+        session.sessionId,
+        question.id,
+        value,
+        source,
+      );
+
+      const openFields = await WizardApi.getOpenFields(session.sessionId);
+
+      const newSuffs = newSuffixes(prevTps, tpPreview);
+      let ackText: string;
+      if (newSuffs.length === 0) {
+        ackText = t('instandhalter.ackNone');
+      } else if (newSuffs.length === 1) {
+        ackText = t('instandhalter.ackNewOne', { list: newSuffs[0] });
+      } else {
+        const displayList =
+          newSuffs.slice(0, 4).join(', ') + (newSuffs.length > 4 ? '…' : '');
+        ackText = t('instandhalter.ackNew', { count: newSuffs.length, list: displayList });
+      }
+
+      dispatch({
+        type: 'ANSWERED',
+        payload: {
+          tps: tpPreview,
+          question: nextQuestion,
+          openFields,
+          userText: value,
+          ackText,
+        },
+      });
+
+      if (nextQuestion === null) {
+        dispatch({
+          type: 'ADD_MSG',
+          payload: {
+            kind: 'done',
+            text: t('instandhalter.done', { count: tpPreview.length }),
+          },
+        });
+      }
+    } catch (err) {
+      const message =
+        err instanceof BackendError ? err.message : String(err);
+      dispatch({ type: 'ADD_MSG', payload: { kind: 'error', text: message } });
+    }
+  };
+
+  const placeholder =
+    phase === 'new'
+      ? t('instandhalter.phStart')
+      : phase === 'ready' || phase === 'submitted'
+        ? t('instandhalter.phDone')
+        : question?.answerType === 'Zahl' || question?.answerType === 'Text'
+          ? t('instandhalter.phValue')
+          : t('instandhalter.phAnswer');
+
+  const inputDisabled = phase !== 'interview' || question === null;
 
   return (
     <section style={styles.panel}>
@@ -65,14 +135,37 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
       </div>
       <div style={styles.messages}>
         <ChatBubble kind="bot">{t('instandhalter.greeting')}</ChatBubble>
-        {messages.map((msg, i) => (
-          <ChatBubble key={i} kind={msg.kind}>
-            {msg.text}
-          </ChatBubble>
-        ))}
+        {messages.map((msg, i) => {
+          const testId =
+            msg.kind === 'error'
+              ? 'bubble-error'
+              : msg.kind === 'ack'
+                ? 'ack'
+                : undefined;
+          if (testId) {
+            return (
+              <span key={i} data-testid={testId}>
+                <ChatBubble kind={msg.kind}>{msg.text}</ChatBubble>
+              </span>
+            );
+          }
+          return (
+            <ChatBubble key={i} kind={msg.kind}>
+              {msg.text}
+            </ChatBubble>
+          );
+        })}
         {question !== null && <QuestionCard question={question} />}
       </div>
       {phase === 'new' && <StartForm dispatch={dispatch} />}
+      {phase === 'interview' && question !== null && (
+        <AnswerBar question={question} onSubmit={handleSubmit} />
+      )}
+      <ChatInput
+        placeholder={placeholder}
+        onSend={(v) => handleSubmit(v, 'human-confirmed')}
+        disabled={inputDisabled}
+      />
     </section>
   );
 }

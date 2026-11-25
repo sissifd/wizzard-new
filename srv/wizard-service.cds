@@ -80,5 +80,6 @@ service WizardService @(path: '/wizard') {
     regel        : String; // rule number or label
     bedingungen  : String; // JSON: array of condition descriptions
     ergebnis     : String; // 'abgeleitet'
+    klaerung     : String; // fachliche Klärung aus Regeln.klaerung (null wenn keine)
   };
 }

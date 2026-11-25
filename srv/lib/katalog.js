@@ -57,6 +57,7 @@ async function ladeKatalog() {
     giltFuer: r.giltFuer,
     beleg: r.beleg,
     hinweis: r.hinweis,
+    klaerung: r.klaerung ?? null,
     bedingungen: bedByRegel.get(r.nr) || [],
   }));
 

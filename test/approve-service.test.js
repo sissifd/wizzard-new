@@ -225,3 +225,41 @@ describe('answersJson consistency after edit path (reviewer fixes)', () => {
     expect(a.answer).toBe('Nein');
   });
 });
+
+describe('listPendingSessions — includes editing sessions (data-contract fix)', () => {
+  let editingId;
+  beforeAll(async () => {
+    const { data } = await POST('/wizard/createSession', { ds100: 'NRB', switchNumber: '880', basicForm: 'EWR' }, AUTH_INSTANDHALTER);
+    editingId = data.sessionId;
+    await POST('/wizard/bulkSubmitWithDefaults', { sessionId: editingId }, AUTH_INSTANDHALTER);
+    await POST('/approve/reject', { sessionId: editingId, reviewComment: 'Bitte korrigieren' }, AUTH);
+  });
+
+  test('listPendingSessions returns editing sessions in addition to submitted', async () => {
+    const { data } = await GET('/approve/listPendingSessions()', AUTH);
+    const sessions = JSON.parse(data.value);
+    const found = sessions.find((s) => s.sessionId === editingId);
+    expect(found).toBeDefined();
+    expect(found.status).toBe('editing');
+  });
+});
+
+describe('Regeln.klaerung catalog field (data-contract fix)', () => {
+  test('Regeln entity exposes klaerung field via OData', async () => {
+    const { data } = await GET('/wizard/Regeln?$top=1', AUTH_INSTANDHALTER);
+    const rows = data.value ?? (Array.isArray(data) ? data : []);
+    expect(rows.length).toBeGreaterThan(0);
+    // klaerung may be null — field must be present in the response
+    expect(rows[0]).toHaveProperty('klaerung');
+  });
+
+  test('erklaereTP returns klaerung property', async () => {
+    const { data: c } = await POST('/wizard/createSession', { ds100: 'NRB', switchNumber: '881', basicForm: 'EWR' }, AUTH_INSTANDHALTER);
+    await POST('/wizard/bulkSubmitWithDefaults', { sessionId: c.sessionId }, AUTH_INSTANDHALTER);
+    const { data: opt } = await GET(`/wizard/optionaleTPs(sessionId='${c.sessionId}')`, AUTH_INSTANDHALTER);
+    const tps = JSON.parse(opt.value);
+    if (!tps.length) return;
+    const { data: expl } = await GET(`/wizard/erklaereTP(sessionId='${c.sessionId}',tpKey='${tps[0].tpKey}')`, AUTH_INSTANDHALTER);
+    expect(expl).toHaveProperty('klaerung');
+  });
+});

@@ -59,6 +59,7 @@ entity Regeln {
   giltFuer     : String(20);    // Grundbauform(en), für die die Regel gilt
   beleg        : String(30);    // Migrationsregel / FK-Referenz
   hinweis      : String(200);
+  klaerung     : String;        // fachliche Klärung zum TP-Muster (Approver-Erklärung)
   bedingungen  : Composition of many Bedingungen on bedingungen.regel = $self;
 }
 

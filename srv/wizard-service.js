@@ -216,11 +216,13 @@ module.exports = (srv) => {
     const { tps } = ableitenTps(katalog, session);
     const tp = tps.find((t) => t.tpKey === tpKey);
     if (!tp) return req.error(404, `TP "${tpKey}" nicht in der abgeleiteten Struktur`);
+    const regelEintrag = tp.regel != null ? katalog.regeln.find((r) => r.nr === tp.regel) : null;
     return {
       tpKey: tp.tpKey,
       regel: tp.regel != null ? String(tp.regel) : '',
       bedingungen: JSON.stringify(tp.muster ? [tp.muster] : []),
       ergebnis: 'abgeleitet',
+      klaerung: regelEintrag?.klaerung ?? null,
     };
   });
 

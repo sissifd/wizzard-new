@@ -49,4 +49,16 @@ describe('ApproveApi', () => {
     fetchMock({ error: { message: 'Validierungsfehler' } }, 400);
     await expect(ApproveApi.approve('s')).rejects.toMatchObject({ status: 400, message: 'Validierungsfehler' });
   });
+
+  it('askAssistant returns {answer, source}', async () => {
+    fetchMock({ answer: 'GPT-Antwort', source: 'GPT-5 · AI Core' });
+    const r = await ApproveApi.askAssistant('s', 'Warum gibt es ZUBA-WA-02?');
+    expect(r.answer).toBe('GPT-Antwort');
+    expect(r.source).toMatch(/GPT-5/);
+  });
+
+  it('askAssistant 502 throws BackendError with status', async () => {
+    fetchMock({ error: { message: 'AI-Anfrage fehlgeschlagen' } }, 502);
+    await expect(ApproveApi.askAssistant('s', 'q')).rejects.toMatchObject({ status: 502 });
+  });
 });

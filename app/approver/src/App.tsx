@@ -80,6 +80,7 @@ export default function App() {
   const endColumn = state.assistantOpen ? (
     <AssistantPanel
       selected={state.selected}
+      sessionId={state.selected?.sessionId ?? ''}
       answers={state.answers}
       vollstaendigkeit={state.vollstaendigkeit}
       assistantMessages={state.assistantMessages}

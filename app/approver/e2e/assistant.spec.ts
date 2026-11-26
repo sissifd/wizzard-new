@@ -77,6 +77,17 @@ test.describe('Prüfassistent', () => {
       page.locator('ui5-button').filter({ hasText: 'Offene Klärungen' })
     ).not.toBeVisible({ timeout: 5_000 });
   });
+
+  test('free-text question does not show stub message', async ({ page }) => {
+    // type a question in the free-text input
+    const input = page.locator('ui5-input').last();
+    await input.evaluate((el: any) => { el.value = 'Was ist ZUBA-?'; });
+    await input.evaluate((el: any) => el.dispatchEvent(new Event('input', { bubbles: true })));
+    // click send button
+    await page.locator('ui5-button[icon="paper-plane"]').click();
+    // should NOT show the old stub text
+    await expect(page.getByText('Freitext-Fragen sind im zweiten Inkrement verfügbar.')).not.toBeVisible({ timeout: 15_000 });
+  });
 });
 
 test.describe('Verlauf Reiter', () => {

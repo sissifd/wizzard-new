@@ -1,7 +1,7 @@
 import type { SessionRow, TP, SessionAnswer, Vollstaendigkeit } from '@tpw/shared/src/api/types';
 
 export interface ChatMsg {
-  kind: 'bot' | 'user';
+  kind: 'bot' | 'user' | 'error';
   text: string;
   source?: string;
 }

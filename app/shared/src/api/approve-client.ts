@@ -73,4 +73,8 @@ export const ApproveApi = {
   ): Promise<{ sessionId: string; status: string; reviewComment: string }> {
     return post('/approve/reject', { sessionId, reviewComment });
   },
+
+  async askAssistant(sessionId: string, question: string): Promise<{ answer: string; source: string }> {
+    return post('/approve/askAssistant', { sessionId, question }) as Promise<{ answer: string; source: string }>;
+  },
 };

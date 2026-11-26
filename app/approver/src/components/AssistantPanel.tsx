@@ -16,6 +16,7 @@ import '@ui5/webcomponents-icons/dist/paper-plane.js';
 
 interface AssistantPanelProps {
   selected: SessionRow | null;
+  sessionId: string;
   answers: SessionAnswer[];
   vollstaendigkeit: Vollstaendigkeit | null;
   assistantMessages: ChatMsg[];
@@ -86,6 +87,7 @@ function buildGreeting(session: SessionRow, tpCount: number, v: Vollstaendigkeit
 
 export default function AssistantPanel({
   selected,
+  sessionId,
   answers,
   vollstaendigkeit,
   assistantMessages,
@@ -95,6 +97,7 @@ export default function AssistantPanel({
   slot,
 }: AssistantPanelProps) {
   const [inputValue, setInputValue] = useState('');
+  const [sending, setSending] = useState(false);
   const msgEndRef = useRef<HTMLDivElement>(null);
 
   // Greeting on session select — guard lives in state so re-opening the same
@@ -218,16 +221,20 @@ export default function AssistantPanel({
     });
   };
 
-  const handleSend = () => {
+  const handleSend = async () => {
     const trimmed = inputValue.trim();
-    if (!trimmed) return;
+    if (!trimmed || sending) return;
     setInputValue('');
+    setSending(true);
     pushMsg(dispatch, { kind: 'user', text: trimmed });
-    pushMsg(dispatch, {
-      kind: 'bot',
-      text: t('approver.freetextStub'),
-      source: `${t('approver.assistant')}`,
-    });
+    try {
+      const r = await ApproveApi.askAssistant(sessionId, trimmed);
+      pushMsg(dispatch, { kind: 'bot', text: r.answer, source: r.source });
+    } catch (err) {
+      pushMsg(dispatch, { kind: 'error', text: err instanceof Error ? err.message : String(err) });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -279,17 +286,19 @@ export default function AssistantPanel({
           style={{ flex: 1 }}
           placeholder={t('approver.askPlaceholder')}
           value={inputValue}
+          disabled={sending}
           onInput={(e) => setInputValue(e.target.value)}
           onKeyDown={(e) => {
-            if ((e as unknown as KeyboardEvent).key === 'Enter') handleSend();
+            if ((e as unknown as KeyboardEvent).key === 'Enter') void handleSend();
           }}
         />
         <Button
           icon="paper-plane"
           design={ButtonDesign.Emphasized}
+          disabled={sending}
           accessibleName={t('common.send')}
           tooltip={t('common.send')}
-          onClick={handleSend}
+          onClick={() => void handleSend()}
         />
       </div>
     </div>

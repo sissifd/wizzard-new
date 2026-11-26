@@ -244,8 +244,8 @@ module.exports = class ApproveService extends cds.ApplicationService {
         db.run(SELECT.from('tp.wizard.DerivedTP').where({ session_sessionId: sessionId })),
       ]);
 
-      const tpSummary = tpRows.map(tp => `${tp.tpKey} (${tp.isAutomatic ? 'A' : 'O'})`).join(', ') || '(keine)';
-      const answerSummary = answerRows.filter(a => a.answer).map(a => `${a.questionId}=${a.answer}`).join('; ') || '(keine)';
+      const tpSummary = tpRows.slice(0, 20).map(tp => `${tp.tpKey.substring(16)} (${tp.isAutomatic ? 'A' : 'O'})`).join(', ') + (tpRows.length > 20 ? ` … +${tpRows.length - 20}` : '') || '(keine)';
+      const answerSummary = answerRows.filter(a => a.answer).slice(0, 20).map(a => `${a.questionId}=${a.answer}`).join('; ') + (answerRows.filter(a=>a.answer).length > 20 ? ` …` : '') || '(keine)';
 
       const systemPrompt = [
         'Du bist Prüfassistent für eine SAP-Weichenaufnahme (TP-Wizard).',
@@ -256,20 +256,23 @@ module.exports = class ApproveService extends cds.ApplicationService {
       ].join('\n');
 
       try {
-        const { OrchestrationClient } = await import('@sap-ai-sdk/orchestration');
-        const client = new OrchestrationClient({
-          llm: { model_name: 'gpt-5', model_params: { max_tokens: 2048 } },
-          templating: {
-            template: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: '{{question}}' },
-            ],
-          },
-        });
-        const response = await client.chatCompletion({ inputParams: { question } });
-        return { answer: response.getContent() ?? '', source: 'GPT-5 · AI Core' };
+        const { OrchestrationClient } = await import('@sap-ai-sdk/langchain');
+        const client = new OrchestrationClient(
+          { promptTemplating: { model: { name: 'gpt-5', params: { max_tokens: 2048 } } } },
+          { streaming: false, maxRetries: 0 }
+        );
+        const response = await client.invoke([
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: question },
+        ]);
+        const answer = typeof response.content === 'string'
+          ? response.content
+          : Array.isArray(response.content)
+            ? response.content.map(c => typeof c === 'string' ? c : c.text ?? '').join('')
+            : JSON.stringify(response.content);
+        return { answer, source: 'GPT-5 · AI Core' };
       } catch (err) {
-        LOG.error('askAssistant AI Core error:', err.message);
+        LOG.error('askAssistant AI Core error:', err.message, err.cause?.message, JSON.stringify(err.response?.data)?.substring(0,500));
         return req.error(502, 'AI-Anfrage fehlgeschlagen');
       }
     });

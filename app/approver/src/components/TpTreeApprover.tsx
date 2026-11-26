@@ -21,7 +21,7 @@ interface TpTreeApproverProps {
 const rowStyle: React.CSSProperties = {
   display: 'flex',
   gap: '8px',
-  padding: '4px 8px 4px 0',
+  padding: '6px 8px 6px 0',
   width: '100%',
 };
 
@@ -84,7 +84,7 @@ function renderNode(
             regel: regelLabel,
           })}
         </p>
-        <p style={{ ...metaStyle, fontFamily: 'monospace', fontSize: '11px', userSelect: 'all' }}>
+        <p style={{ ...metaStyle, marginTop: '4px', fontFamily: 'monospace', fontSize: '11px', userSelect: 'all', letterSpacing: '0.03em', paddingTop: '2px', borderTop: '1px solid var(--sapList_BorderColor)' }}>
           {tp.tpKey}
         </p>
       </div>

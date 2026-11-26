@@ -169,7 +169,7 @@ export default function MySwitchesPanel({ onClose }: MySwitchesPanelProps) {
               design={ButtonDesign.Emphasized}
               icon="edit"
               disabled
-              tooltip="2. Inkrement"
+              tooltip={t('instandhalter.fixAnswerTooltip')}
               accessibleName={t('instandhalter.fixAnswer')}
             >
               {t('instandhalter.fixAnswer')}

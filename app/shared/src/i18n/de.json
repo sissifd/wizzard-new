@@ -92,6 +92,7 @@
     "submittedDesc": "{rootKey} · {count} TPs · {date}",
     "reviewCommentTitle": "Prüfkommentar (reviewComment)",
     "fixAnswer": "Angabe korrigieren",
+    "fixAnswerTooltip": "2. Inkrement",
     "submitDialogTitle": "Weiche einreichen?",
     "submitDialogText": "{rootKey} mit {count} technischen Plätzen geht an den Approver.",
     "submitDialogDefaults": "{count} Angaben stammen aus Vorgaben des Regelwerks. Der Approver sieht sie als „prüfen“.",

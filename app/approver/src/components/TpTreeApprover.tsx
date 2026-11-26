@@ -83,10 +83,11 @@ function renderNode(
             planergruppe: tp.planergruppe,
             regel: regelLabel,
           })}
+          {'  ·  '}
+          <span style={{ fontFamily: 'monospace', userSelect: 'all', fontSize: '11px' }}>
+            {tp.tpKey}
+          </span>
         </p>
-        <span style={{ display: 'block', marginTop: '3px', fontSize: '11px', fontFamily: 'monospace', color: 'var(--sapContent_LabelColor)', opacity: 0.8, userSelect: 'all', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {tp.tpKey}
-        </span>
       </div>
       <div style={rightColStyle}>
         {isNew && (

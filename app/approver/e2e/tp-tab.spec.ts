@@ -31,11 +31,16 @@ test.describe('TP-Struktur tab', () => {
     await page.getByRole('listitem', { name: /Weiche 806/ }).first().click();
     // Wait until the DynamicPage detail has loaded (KPI section appears)
     await expect(page.getByText('Abgeleitete TPs')).toBeVisible({ timeout: 10_000 });
+    // Click the TP-Struktur tab explicitly to ensure it is active
+    await page.getByRole('tab', { name: /TP-Struktur/ }).click();
   });
 
   test('TP tree renders TreeItemCustom nodes with suffix and meta', async ({ page }) => {
-    await expect(page.getByText(/WE.*Weiche, Kreuzungsweiche/)).toBeVisible();
-    await expect(page.getByText(/ZUBA-/).first()).toBeVisible();
+    // Synthetic root with the exact rootKey for NRB/806
+    await expect(page.getByText(/NRB----WE----806.*Weiche, Kreuzungsweiche/)).toBeVisible();
+    // Level-0 TP with ZUBA- suffix and label
+    await expect(page.getByText(/ZUBA- · Zungenvorrichtungsbereich/).first()).toBeVisible();
+    // Meta line contains Pos.
     await expect(page.getByText(/Pos\./).first()).toBeVisible();
   });
 

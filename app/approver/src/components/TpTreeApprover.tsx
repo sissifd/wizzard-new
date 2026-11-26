@@ -63,7 +63,7 @@ function renderNode(
   const explainTooltip = t('approver.explainTooltip', { regel: regelLabel });
 
   const content = (
-    <div style={rowStyle} slot="content">
+    <div style={rowStyle}>
       <div style={leftColStyle}>
         <div
           style={{

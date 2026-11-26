@@ -45,7 +45,7 @@ const legendStyle: React.CSSProperties = {
 };
 
 const bodyStyle: React.CSSProperties = {
-  padding: '8px',
+  padding: '14px 16px',
 };
 
 export default function TpTab({ tps, ds100, switchNumber, prevTpKeys, sessionId, dispatch }: TpTabProps) {

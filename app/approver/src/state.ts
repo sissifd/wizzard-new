@@ -50,6 +50,7 @@ export function appReducer(state: AppState, action: Action): AppState {
         ...state,
         selected: action.session,
         tps: action.tps,
+        prevTpKeys: new Set<string>(),
         answers: action.answers,
         vollstaendigkeit: action.vollstaendigkeit,
       };

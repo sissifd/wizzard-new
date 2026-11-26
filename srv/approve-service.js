@@ -43,7 +43,9 @@ module.exports = class ApproveService extends cds.ApplicationService {
     this.on('listPendingSessions', async (_req) => {
       const db = await cds.connect.to('db');
       const rows = await db.run(
-        SELECT.from('tp.wizard.WizardSession').where({ status: { in: ['submitted', 'editing'] } })
+        SELECT.from('tp.wizard.WizardSession')
+          .where({ status: { in: ['submitted', 'editing'] } })
+          .orderBy('submittedAt desc')
       );
       return JSON.stringify(rows);
     });

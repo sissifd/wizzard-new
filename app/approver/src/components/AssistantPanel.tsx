@@ -223,7 +223,7 @@ export default function AssistantPanel({
 
   const handleSend = async () => {
     const trimmed = inputValue.trim();
-    if (!trimmed || sending) return;
+    if (!trimmed || sending || !sessionId) return;
     setInputValue('');
     setSending(true);
     pushMsg(dispatch, { kind: 'user', text: trimmed });

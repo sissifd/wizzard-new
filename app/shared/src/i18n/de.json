@@ -164,6 +164,7 @@
     "defaultSource": "Vorgabe aus dem Regelwerk · {area}",
     "change": "Ändern",
     "confirm": "Bestätigen",
+    "confirmSuccess": "Vorgabe bestätigt",
     "groupClarifications": "Offene Regelwerk-Klärungen ({count})",
     "clarificationTitle": "Klärung {nr} · {suffix}",
     "ruleNr": "Regel {nr}",

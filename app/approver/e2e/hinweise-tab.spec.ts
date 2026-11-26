@@ -53,12 +53,9 @@ test.describe('Hinweise tab', () => {
     // Click the first "Bestätigen" button
     await page.getByRole('button', { name: 'Bestätigen' }).first().click();
 
-    // Wait for async reload — either count decrements or item disappears
-    await page.waitForTimeout(3_000);
-
-    const afterText = await page.getByText(/Gesetzte Vorgaben prüfen \(\d+\)/).first().textContent();
-    const afterMatch = afterText?.match(/\((\d+)\)/);
-    const afterCount = afterMatch ? parseInt(afterMatch[1]) : 0;
-    expect(afterCount).toBeLessThan(beforeCount);
+    // Wait reactively: the group header count must decrease from initialCount
+    await expect(
+      page.locator('ui5-li-group-header').filter({ hasText: /Gesetzte Vorgaben prüfen/ })
+    ).not.toContainText(`(${beforeCount})`, { timeout: 10_000 });
   });
 });

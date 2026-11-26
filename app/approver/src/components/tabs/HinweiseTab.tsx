@@ -5,13 +5,15 @@ import {
   List,
   ListItemCustom,
   ListItemGroup,
+  MessageStrip,
   Toast,
 } from '@ui5/webcomponents-react';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
+import MessageStripDesign from '@ui5/webcomponents/dist/types/MessageStripDesign.js';
 import { ApproveApi } from '@tpw/shared/src/api/approve-client';
 import { WizardApi } from '@tpw/shared/src/api/client';
 import { t } from '@tpw/shared/src/i18n/index';
-import type { SessionAnswer } from '@tpw/shared/src/api/types';
+import type { SessionAnswer, TP } from '@tpw/shared/src/api/types';
 import type { Action } from '../../state';
 import EditAnswerDialog from '../EditAnswerDialog';
 import '@ui5/webcomponents-icons/dist/message-information.js';
@@ -21,6 +23,8 @@ interface HinweiseTabProps {
   answers: SessionAnswer[];
   sessionId: string;
   dispatch: React.Dispatch<Action>;
+  /** Reserved for Increment 2 Klärungen — not used in Increment 1. */
+  tps?: TP[];
 }
 
 const cardStyle: React.CSSProperties = {
@@ -57,7 +61,7 @@ const valueBoldStyle: React.CSSProperties = {
 const subLineStyle: React.CSSProperties = {
   fontSize: '12px',
   color: 'var(--sapContent_LabelColor)',
-  margin: '2px 0 0',
+  margin: '4px 0 0',
 };
 
 const buttonAreaStyle: React.CSSProperties = {
@@ -70,6 +74,7 @@ const buttonAreaStyle: React.CSSProperties = {
 export default function HinweiseTab({ answers, sessionId, dispatch }: HinweiseTabProps) {
   const [editTarget, setEditTarget] = useState<SessionAnswer | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
   const [toastOpen, setToastOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
@@ -77,13 +82,16 @@ export default function HinweiseTab({ answers, sessionId, dispatch }: HinweiseTa
 
   const handleConfirm = async (answer: SessionAnswer) => {
     setConfirming(answer.questionId);
+    setConfirmError(null);
     try {
       const result = await ApproveApi.updateAnswer(sessionId, answer.questionId, answer.answer, 'human-confirmed');
       const newAnswers = await WizardApi.loadSessionAnswers(sessionId);
       const newTps = result.tpPreview.length > 0 ? result.tpPreview : await WizardApi.loadDerivedTPs(sessionId);
       dispatch({ type: 'ANSWERS_UPDATED', tps: newTps, answers: newAnswers });
-      setToastMessage(t('approver.confirm'));
+      setToastMessage(t('approver.confirmSuccess'));
       setToastOpen(true);
+    } catch (err) {
+      setConfirmError(err instanceof Error ? err.message : String(err));
     } finally {
       setConfirming(null);
     }
@@ -91,6 +99,15 @@ export default function HinweiseTab({ answers, sessionId, dispatch }: HinweiseTa
 
   return (
     <>
+      {confirmError && (
+        <MessageStrip
+          design={MessageStripDesign.Negative}
+          onClose={() => setConfirmError(null)}
+          style={{ marginTop: '12px' }}
+        >
+          {confirmError}
+        </MessageStrip>
+      )}
       <div style={cardStyle}>
         <List separators="None">
           <ListItemGroup headerText={t('approver.groupDefaults', { count: defaults.length })}>

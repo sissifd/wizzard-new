@@ -98,7 +98,8 @@
     "submitDialogDefaults": "{count} Angaben stammen aus Vorgaben des Regelwerks. Der Approver sieht sie als „prüfen“.",
     "submitDialogNote": "Nach S/4HANA wird erst nach der Freigabe geschrieben.",
     "toastSubmitted": "Eingereicht · {count} TPs",
-    "ewlHint": "Für Grundbauform \"{basicForm}\" liegt noch kein Regelwerk vor — es werden keine TPs abgeleitet."
+    "ewlHint": "Für Grundbauform \"{basicForm}\" liegt noch kein Regelwerk vor — es werden keine TPs abgeleitet.",
+    "demoError": "Demo-Fehler: {message}"
   },
   "approver": {
     "appTitle": "Weichen prüfen und freigeben",

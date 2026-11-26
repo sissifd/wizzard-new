@@ -138,7 +138,7 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
     } catch (err) {
       dispatch({
         type: 'ADD_MSG',
-        payload: { kind: 'error', text: `Demo error: ${String(err)}` },
+        payload: { kind: 'error', text: t('instandhalter.demoError', { message: String(err) }) },
       });
     }
   };

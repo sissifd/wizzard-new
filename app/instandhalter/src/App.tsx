@@ -50,6 +50,7 @@ export default function App() {
       setToastText(t('instandhalter.toastSubmitted', { count: state.tps.length }));
       setToastOpen(true);
     } catch (err) {
+      setDialogOpen(false);
       const message = err instanceof BackendError ? err.message : String(err);
       dispatch({ type: 'ADD_MSG', payload: { kind: 'error', text: message } });
     } finally {

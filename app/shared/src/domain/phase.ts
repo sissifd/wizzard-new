@@ -17,7 +17,7 @@ export function phaseOf(state: {
   tpCount: number;
   submitted: boolean;
 }): Phase {
-  const { hasSession, nextQuestion, openCount, submitted } = state;
+  const { hasSession, nextQuestion, openCount, tpCount, submitted } = state;
 
   if (!hasSession) {
     return 'new';
@@ -35,5 +35,5 @@ export function phaseOf(state: {
     return 'interview';
   }
 
-  return 'ready';
+  return tpCount > 0 ? 'ready' : 'interview';
 }

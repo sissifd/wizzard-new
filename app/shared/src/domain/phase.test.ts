@@ -62,4 +62,16 @@ describe('Phase domain logic', () => {
       })
     ).toBe('submitted');
   });
+
+  it('phaseOf: no nextQuestion, openCount 0, tpCount 0 → interview', () => {
+    expect(
+      phaseOf({
+        hasSession: true,
+        nextQuestion: null,
+        openCount: 0,
+        tpCount: 0,
+        submitted: false,
+      })
+    ).toBe('interview');
+  });
 });

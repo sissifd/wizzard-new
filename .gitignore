@@ -15,3 +15,5 @@ mta_archives/
 resources/
 .tp-wizard-new_mta_build_tmp/
 gen/
+app/shared/package-lock.json
+db_recovered.sql

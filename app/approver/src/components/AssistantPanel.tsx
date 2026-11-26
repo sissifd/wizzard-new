@@ -227,11 +227,15 @@ export default function AssistantPanel({
     setInputValue('');
     setSending(true);
     pushMsg(dispatch, { kind: 'user', text: trimmed });
+    // Show thinking indicator
+    const thinkingId = `thinking-${Date.now()}`;
+    dispatch({ type: 'ADD_ASSISTANT_MSG', msg: { kind: 'bot', text: 'Ich denke nach …', source: '' } });
     try {
       const r = await ApproveApi.askAssistant(sessionId, trimmed);
-      pushMsg(dispatch, { kind: 'bot', text: r.answer, source: r.source });
+      // Replace thinking bubble with real answer
+      dispatch({ type: 'ADD_ASSISTANT_MSG', msg: { kind: 'bot', text: r.answer || '(keine Antwort erhalten)', source: r.source } });
     } catch (err) {
-      pushMsg(dispatch, { kind: 'error', text: err instanceof Error ? err.message : String(err) });
+      dispatch({ type: 'ADD_ASSISTANT_MSG', msg: { kind: 'error', text: err instanceof Error ? err.message : String(err) } });
     } finally {
       setSending(false);
     }

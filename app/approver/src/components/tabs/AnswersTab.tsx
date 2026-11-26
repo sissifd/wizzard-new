@@ -109,10 +109,15 @@ export default function AnswersTab({ answers, vollstaendigkeit, sessionId, sessi
 
   const fehlende = vollstaendigkeit?.fehlendePflicht ?? [];
 
+  // Deduplicate by questionId (keep last — most recent updateAnswer wins)
+  const deduped = Array.from(
+    new Map(answers.map((a) => [a.questionId, a])).values()
+  );
+
   // Build area groups preserving catalog order (order of first appearance in answers array)
   const areaOrder: string[] = [];
   const byArea = new Map<string, SessionAnswer[]>();
-  for (const answer of answers) {
+  for (const answer of deduped) {
     if (!byArea.has(answer.area)) {
       areaOrder.push(answer.area);
       byArea.set(answer.area, []);

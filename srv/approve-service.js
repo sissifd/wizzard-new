@@ -265,11 +265,20 @@ module.exports = class ApproveService extends cds.ApplicationService {
           { role: 'system', content: systemPrompt },
           { role: 'user', content: question },
         ]);
-        const answer = typeof response.content === 'string'
+        // GPT-5 Reasoning: content may be empty string; check additional_kwargs for reasoning output
+        let answer = typeof response.content === 'string'
           ? response.content
           : Array.isArray(response.content)
             ? response.content.map(c => typeof c === 'string' ? c : c.text ?? '').join('')
-            : JSON.stringify(response.content);
+            : '';
+        // Fallback: reasoning output for GPT-5
+        if (!answer && response.additional_kwargs?.reasoning_summary) {
+          answer = response.additional_kwargs.reasoning_summary;
+        }
+        if (!answer) {
+          LOG.warn('askAssistant: empty response from GPT-5', JSON.stringify(response.response_metadata || {}).substring(0, 200));
+          answer = 'Die KI hat keine Antwort geliefert. Bitte erneut versuchen.';
+        }
         return { answer, source: 'GPT-5 · AI Core' };
       } catch (err) {
         LOG.error('askAssistant AI Core error:', err.message, err.cause?.message, JSON.stringify(err.response?.data)?.substring(0,500));

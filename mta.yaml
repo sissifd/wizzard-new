@@ -1,7 +1,7 @@
 _schema-version: "3.3.0"
 ID: tp-wizard
 version: 1.0.0
-description: TP-Wizard — Weichenaufnahme mit AI-Unterstützung
+description: TP-Wizard — Weichenaufnahme mit AI-Unterstützung (SQLite in-memory)
 
 parameters:
   enable-parallel-deployments: true
@@ -34,9 +34,9 @@ modules:
         - "*.sqlite-wal"
         - .superpowers/
         - mta_archives/
+        - gen/
     requires:
       - name: tp-wizard-xsuaa
-      - name: tp-wizard-hana
       - name: tp-wizard-aicore
       - name: tp-wizard-html5-repo-runtime
         group: destinations
@@ -48,19 +48,6 @@ modules:
       - name: srv-api
         properties:
           srv-url: "${default-url}"
-
-  # ── HANA HDI Deployer ───────────────────────────────────────────────────────
-  - name: tp-wizard-db-deployer
-    type: hdb
-    path: gen/db
-    parameters:
-      buildpack: nodejs_buildpack
-    requires:
-      - name: tp-wizard-hana
-    build-parameters:
-      builder: custom
-      commands:
-        - npx cds build --production
 
   # ── Approuter ──────────────────────────────────────────────────────────────
   - name: tp-wizard-approuter
@@ -132,13 +119,6 @@ resources:
       config:
         xsappname: tp-wizard
         tenant-mode: dedicated
-
-  # ── HANA Cloud ────────────────────────────────────────────────────────────
-  - name: tp-wizard-hana
-    type: org.cloudfoundry.managed-service
-    parameters:
-      service: hana
-      service-plan: hdi-shared
 
   # ── SAP AI Core ───────────────────────────────────────────────────────────
   - name: tp-wizard-aicore

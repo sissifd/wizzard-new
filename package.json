@@ -75,7 +75,10 @@
     "[production]": {
       "requires": {
         "auth": { "kind": "xsuaa" },
-        "db": { "kind": "hana" }
+        "db": {
+          "kind": "sqlite",
+          "credentials": { "url": ":memory:" }
+        }
       }
     },
     "agents": {

@@ -20,7 +20,6 @@ export default defineConfig({
       cwd: '.',
       url: 'http://localhost:5174',
       env: {
-        VITE_GALLERY: '1',
         VITE_FEATURE_FERTIGMELDUNG: '0',
         PATH: process.env.PATH ?? '',
       },

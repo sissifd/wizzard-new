@@ -235,6 +235,8 @@
     "explainError": "Erklärung für {tpKey} nicht verfügbar.",
     "vollstaendigkeitError": "Vollständigkeit konnte nicht geprüft werden.",
     "explainRegel": "Regel {regel}: {bedingungen}",
-    "explainKlaerung": "Klärung: {klaerung}"
+    "explainKlaerung": "Klärung: {klaerung}",
+    "rejectDefaultsCount": "{count} unbestätigte Vorgaben",
+    "addTpIncr2": "Diese Funktion ist im zweiten Inkrement verfügbar."
   }
 }

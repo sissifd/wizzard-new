@@ -8,7 +8,6 @@ import { test, expect, type APIRequestContext } from '@playwright/test';
 
 const BACKEND = 'http://localhost:4004';
 const AUTH_INSTANDHALTER = `Basic ${Buffer.from('instandhalter:initial').toString('base64')}`;
-const AUTH_APPROVER = `Basic ${Buffer.from('approver:initial').toString('base64')}`;
 
 async function createAndSubmitWithDefaults(
   request: APIRequestContext,

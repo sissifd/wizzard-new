@@ -14,7 +14,7 @@ function buildPrefill(vollstaendigkeit: Vollstaendigkeit | null, unbestaetigt: n
     parts.push(f.frage);
   }
   if (unbestaetigt > 0) {
-    parts.push(`${unbestaetigt} unbestätigte Vorgaben`);
+    parts.push(t('approver.rejectDefaultsCount', { count: unbestaetigt }));
   }
   return parts.length > 0 ? parts.join(', ') : '';
 }

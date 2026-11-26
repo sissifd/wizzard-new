@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useState } from 'react';
-import { Avatar, FlexibleColumnLayout, ShellBar } from '@ui5/webcomponents-react';
+import { Avatar, FlexibleColumnLayout, MessageStrip, ShellBar } from '@ui5/webcomponents-react';
 import FCLLayout from '@ui5/webcomponents-fiori/dist/types/FCLLayout.js';
+import MessageStripDesign from '@ui5/webcomponents/dist/types/MessageStripDesign.js';
 import { t } from '@tpw/shared/src/i18n/index';
 import { ApproveApi } from '@tpw/shared/src/api/approve-client';
 import { WizardApi } from '@tpw/shared/src/api/client';
@@ -19,14 +20,20 @@ export default function App() {
   const [approveOpen, setApproveOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [addTpOpen, setAddTpOpen] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     ApproveApi.listPendingSessions()
       .then((sessions) => dispatch({ type: 'SESSIONS_LOADED', sessions }))
-      .catch(() => dispatch({ type: 'SESSIONS_LOADED', sessions: [] }));
+      .catch((err) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        setErrorMsg(msg);
+        dispatch({ type: 'SESSIONS_LOADED', sessions: [] });
+      });
   }, []);
 
   const handleSelectSession = (session: SessionRow) => {
+    setErrorMsg(null);
     Promise.all([
       WizardApi.loadDerivedTPs(session.sessionId),
       WizardApi.loadSessionAnswers(session.sessionId),
@@ -35,7 +42,10 @@ export default function App() {
       .then(([tps, answers, vollstaendigkeit]) => {
         dispatch({ type: 'SELECT_SESSION', session, tps, answers, vollstaendigkeit });
       })
-      .catch(console.error);
+      .catch((err) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        setErrorMsg(msg);
+      });
   };
 
   const layout = !state.selected
@@ -90,6 +100,15 @@ export default function App() {
       >
         <Avatar slot="profile" initials="TH" colorScheme="Accent3" />
       </ShellBar>
+      {errorMsg && (
+        <MessageStrip
+          design={MessageStripDesign.Negative}
+          hideCloseButton={false}
+          onClose={() => setErrorMsg(null)}
+        >
+          {errorMsg}
+        </MessageStrip>
+      )}
       <FlexibleColumnLayout
         layout={layout}
         style={{ flex: 1, overflow: 'hidden' }}

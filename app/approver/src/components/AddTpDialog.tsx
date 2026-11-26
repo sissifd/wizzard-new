@@ -19,11 +19,13 @@ export default function AddTpDialog({ open, sessionId, onClose }: AddTpDialogPro
   const [selectedTpKey, setSelectedTpKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showIncr2, setShowIncr2] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setSelectedTpKey(null);
     setErrorMsg(null);
+    setShowIncr2(false);
     setLoading(true);
 
     Promise.all([
@@ -43,14 +45,7 @@ export default function AddTpDialog({ open, sessionId, onClose }: AddTpDialogPro
   }, [open, sessionId]);
 
   const handleHinzufuegen = () => {
-    // Stub: the full implementation requires fetching the questionId from the TP's
-    // condition via erklaereTP / Regeln OData endpoint. This is deferred to Task 8.
-    // For now, log the limitation. The dialog structure and empty-list safety are confirmed.
-    console.warn(
-      '[AddTpDialog] Hinzufügen stub: questionId resolution not yet implemented for tpKey=',
-      selectedTpKey
-    );
-    onClose();
+    setShowIncr2(true);
   };
 
   return (
@@ -84,6 +79,11 @@ export default function AddTpDialog({ open, sessionId, onClose }: AddTpDialogPro
         {errorMsg && (
           <MessageStrip design={MessageStripDesign.Negative} hideCloseButton>
             {errorMsg}
+          </MessageStrip>
+        )}
+        {showIncr2 && (
+          <MessageStrip design={MessageStripDesign.Information} hideCloseButton>
+            {t('approver.addTpIncr2')}
           </MessageStrip>
         )}
         {loading && <BusyIndicator active size="S" delay={0} />}

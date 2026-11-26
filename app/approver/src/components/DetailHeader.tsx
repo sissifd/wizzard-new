@@ -22,6 +22,7 @@ import { formatDate, type Action } from '../state';
 import SubheaderActions from './SubheaderActions';
 import TpTab from './tabs/TpTab';
 import AnswersTab from './tabs/AnswersTab';
+import FertigmeldungTab from './tabs/FertigmeldungTab';
 import HinweiseTab from './tabs/HinweiseTab';
 import VerlaufTab from './tabs/VerlaufTab';
 
@@ -224,7 +225,9 @@ export default function DetailHeader({
             dispatch={dispatch}
           />
         </Tab>
-        <Tab text={t('approver.tabDocument')} />
+        <Tab text={t('approver.tabDocument')}>
+          <FertigmeldungTab />
+        </Tab>
         <Tab text={t('approver.tabHints')}>
           <HinweiseTab
             answers={answers}

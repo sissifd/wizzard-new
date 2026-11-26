@@ -263,7 +263,7 @@ export default function EditAnswerDialog({ answer, sessionId, dispatch, onClose,
         </Text>
         {renderInputControls()}
         {errorMsg && (
-          <MessageStrip design={MessageStripDesign.Negative} hideCloseButton={false}>
+          <MessageStrip design={MessageStripDesign.Negative} onClose={() => setErrorMsg(null)}>
             {errorMsg}
           </MessageStrip>
         )}

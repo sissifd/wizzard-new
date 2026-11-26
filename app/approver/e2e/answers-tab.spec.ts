@@ -58,8 +58,8 @@ test.describe('Angaben tab', () => {
 
     // Dialog must still be open — backend rejects invalid Menge value
     await expect(page.getByText(/Bisher:.*Typ Menge/).first()).toBeVisible({ timeout: 10_000 });
-    // MessageStrip Negative visible
-    await expect(page.locator('[design="Negative"]').first()).toBeVisible({ timeout: 5_000 });
+    // Backend error message contains "ungültig" — scope to the actual error, not Herkunft tags
+    await expect(page.getByText(/ist ungültig|ungültig/).first()).toBeVisible({ timeout: 5_000 });
   });
 
   test('valid edit updates and shows toast', async ({ page }) => {

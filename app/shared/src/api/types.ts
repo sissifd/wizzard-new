@@ -46,3 +46,33 @@ export interface TreeNode {
   tp: TP;
   children: TreeNode[];
 }
+
+export interface SessionAnswer {
+  questionId: string;
+  questionText: string;
+  area: string;
+  answer: string;
+  source: string;
+  herkunft: string;
+  beleg: string | null;
+  agentProposal: string | null;
+}
+
+export interface Vollstaendigkeit {
+  vollstaendig: boolean;
+  fehlendePflicht: { id: string; frage: string; bereich: string }[];
+}
+
+export interface ApproveResult {
+  sessionId: string;
+  created: string[];
+  failed: { tpKey: string; error: string }[];
+}
+
+export interface ExplainResult {
+  tpKey: string;
+  regel: string;
+  bedingungen: string;
+  ergebnis: string;
+  klaerung: string | null;
+}

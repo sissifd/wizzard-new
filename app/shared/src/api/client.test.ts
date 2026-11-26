@@ -84,4 +84,16 @@ describe('WizardApi', () => {
     const result = await WizardApi.submitSession('sess-99');
     expect(result.sessionId).toBe('sess-99');
   });
+
+  it('loadSessionAnswers returns SessionAnswer array from .value', async () => {
+    fetchMock({ value: [{ questionId: 'q1', questionText: 'Q1', area: 'A', answer: 'Ja', source: 'human-confirmed', herkunft: 'Manuell', beleg: null, agentProposal: null }] });
+    const ans = await WizardApi.loadSessionAnswers('s');
+    expect(ans[0].questionId).toBe('q1');
+  });
+
+  it('loadDerivedTPs returns TP array from .value', async () => {
+    fetchMock({ value: [{ tpKey: 'NI-----WE---2006ZUBA-', isAutomatic: true, level: 0 }] });
+    const tps = await WizardApi.loadDerivedTPs('s');
+    expect(tps[0].tpKey).toBe('NI-----WE---2006ZUBA-');
+  });
 });

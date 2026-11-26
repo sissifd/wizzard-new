@@ -1,4 +1,4 @@
-import type { Question, TP, SessionRow } from './types';
+import type { Question, TP, SessionRow, SessionAnswer, ExplainResult } from './types';
 import { BackendError } from './errors';
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
@@ -101,5 +101,32 @@ export const WizardApi = {
     );
     forlaCache = new Map(value.map((row) => [row.muster, row.bezeichnung]));
     return forlaCache;
+  },
+
+  async loadSessionAnswers(sessionId: string): Promise<SessionAnswer[]> {
+    const { value } = await get<{ value: SessionAnswer[] }>(
+      `/wizard/SessionAnswers?$filter=session_sessionId eq '${sessionId}'`
+    );
+    return value;
+  },
+
+  async loadDerivedTPs(sessionId: string): Promise<TP[]> {
+    const { value } = await get<{ value: TP[] }>(
+      `/wizard/DerivedTPs?$filter=session_sessionId eq '${sessionId}'`
+    );
+    return value;
+  },
+
+  async optionaleTPs(sessionId: string): Promise<TP[]> {
+    const { value } = await get<{ value: string }>(
+      `/wizard/optionaleTPs(sessionId='${sessionId}')`
+    );
+    return JSON.parse(value) as TP[];
+  },
+
+  async erklaereTP(sessionId: string, tpKey: string): Promise<ExplainResult> {
+    return get<ExplainResult>(
+      `/wizard/erklaereTP(sessionId='${sessionId}',tpKey='${tpKey}')`
+    );
   },
 };

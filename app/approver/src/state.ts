@@ -21,6 +21,7 @@ export interface AppState {
   assistantOpen: boolean;
   assistantMessages: ChatMsg[];
   explainPending: ExplainPending | null;
+  lastGreetedSessionId: string | null;
 }
 
 export type Action =
@@ -30,6 +31,7 @@ export type Action =
   | { type: 'ADD_ASSISTANT_MSG'; msg: ChatMsg }
   | { type: 'EXPLAIN_TP'; tpKey: string; sessionId: string }
   | { type: 'EXPLAIN_DONE' }
+  | { type: 'MARK_SESSION_GREETED'; sessionId: string }
   | { type: 'TPS_UPDATED'; tps: TP[] }
   | { type: 'ANSWERS_UPDATED'; tps: TP[]; answers: SessionAnswer[] }
   | { type: 'SESSION_APPROVED'; sessionId: string }
@@ -46,6 +48,7 @@ export function initialState(): AppState {
     assistantOpen: false,
     assistantMessages: [],
     explainPending: null,
+    lastGreetedSessionId: null,
   };
 }
 
@@ -82,6 +85,9 @@ export function appReducer(state: AppState, action: Action): AppState {
 
     case 'EXPLAIN_DONE':
       return { ...state, explainPending: null };
+
+    case 'MARK_SESSION_GREETED':
+      return { ...state, lastGreetedSessionId: action.sessionId };
 
     case 'TPS_UPDATED':
       return { ...state, tps: action.tps };

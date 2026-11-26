@@ -22,6 +22,7 @@ const cardStyle: React.CSSProperties = {
 export default function VerlaufTab({ session }: VerlaufTabProps) {
   return (
     <div style={cardStyle}>
+      {/* Actor/username is not stored in SessionRow (Increment 1); subtitleText shows timestamp only. */}
       <Timeline>
         <TimelineItem
           icon="add"

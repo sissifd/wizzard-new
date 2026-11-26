@@ -20,6 +20,7 @@ interface AssistantPanelProps {
   vollstaendigkeit: Vollstaendigkeit | null;
   assistantMessages: ChatMsg[];
   explainPending: ExplainPending | null;
+  lastGreetedSessionId: string | null;
   dispatch: React.Dispatch<Action>;
   /** Forwarded from FlexibleColumnLayout slot prop */
   slot?: string;
@@ -89,43 +90,47 @@ export default function AssistantPanel({
   vollstaendigkeit,
   assistantMessages,
   explainPending,
+  lastGreetedSessionId,
   dispatch,
   slot,
 }: AssistantPanelProps) {
   const [inputValue, setInputValue] = useState('');
   const msgEndRef = useRef<HTMLDivElement>(null);
-  const greetedSessionRef = useRef<string | null>(null);
 
-  // Greeting on session select (run when selected changes and hasn't been greeted yet)
+  // Greeting on session select — guard lives in state so re-opening the same
+  // session panel does not repeat it. All deps included; guard prevents double push.
   useEffect(() => {
     if (!selected) return;
-    if (greetedSessionRef.current === selected.sessionId) return;
-    greetedSessionRef.current = selected.sessionId;
+    if (lastGreetedSessionId === selected.sessionId) return;
 
     const tpCount = selected.derivedTPCount;
     const defaultsCount = answers.filter((a) => a.source === 'agent-default').length;
     const greeting = buildGreeting(selected, tpCount, vollstaendigkeit, defaultsCount);
 
+    dispatch({ type: 'MARK_SESSION_GREETED', sessionId: selected.sessionId });
     pushMsg(dispatch, {
       kind: 'bot',
       text: greeting,
       source: `${t('approver.assistant')} · vollstaendigkeit() + ableitenTps()`,
     });
-  }, [selected?.sessionId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selected, answers, vollstaendigkeit, lastGreetedSessionId, dispatch]);
 
-  // Handle EXPLAIN_TP via explainPending
+  // Handle EXPLAIN_TP via explainPending. Cleanup flag prevents stale dispatches
+  // when a new explain request arrives before the previous fetch completes.
   useEffect(() => {
     if (!explainPending) return;
 
+    let cancelled = false;
     const { tpKey, sessionId } = explainPending;
 
     WizardApi.erklaereTP(sessionId, tpKey)
       .then((result) => {
+        if (cancelled) return;
         const suffix = tpKey.split('-').slice(-1)[0] ?? tpKey;
         const text = [
           `${suffix} · ${result.ergebnis}`,
-          `Regel ${result.regel}: ${result.bedingungen}`,
-          `Klärung: ${result.klaerung ?? 'keine'}`,
+          t('approver.explainRegel', { regel: result.regel, bedingungen: result.bedingungen }),
+          t('approver.explainKlaerung', { klaerung: result.klaerung ?? 'keine' }),
         ].join('\n');
 
         pushMsg(dispatch, {
@@ -135,16 +140,19 @@ export default function AssistantPanel({
         });
       })
       .catch(() => {
+        if (cancelled) return;
         pushMsg(dispatch, {
           kind: 'bot',
-          text: `Erklärung für ${tpKey} nicht verfügbar.`,
+          text: t('approver.explainError', { tpKey }),
           source: `${t('approver.assistant')} · erklaere()`,
         });
       })
       .finally(() => {
-        dispatch({ type: 'EXPLAIN_DONE' });
+        if (!cancelled) dispatch({ type: 'EXPLAIN_DONE' });
       });
-  }, [explainPending]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    return () => { cancelled = true; };
+  }, [explainPending, dispatch]);
 
   // Auto-scroll to bottom when messages change
   useEffect(() => {
@@ -174,7 +182,7 @@ export default function AssistantPanel({
       .catch(() => {
         pushMsg(dispatch, {
           kind: 'bot',
-          text: 'Vollständigkeit konnte nicht geprüft werden.',
+          text: t('approver.vollstaendigkeitError'),
           source: `${t('approver.assistant')} · pruefeVollstaendigkeit()`,
         });
       });
@@ -244,7 +252,7 @@ export default function AssistantPanel({
 
       <div style={msgAreaStyle}>
         {assistantMessages.map((msg, i) => (
-          <div key={i}>
+          <div key={`${msg.kind}-${i}`}>
             <ChatBubble kind={msg.kind}>{msg.text}</ChatBubble>
             {msg.kind === 'bot' && msg.source && (
               <div style={sourceStyle}>{msg.source}</div>

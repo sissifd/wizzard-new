@@ -74,6 +74,7 @@ export default function App() {
       vollstaendigkeit={state.vollstaendigkeit}
       assistantMessages={state.assistantMessages}
       explainPending={state.explainPending}
+      lastGreetedSessionId={state.lastGreetedSessionId}
       dispatch={dispatch}
     />
   ) : null;

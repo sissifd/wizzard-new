@@ -27,7 +27,7 @@ function parseNullableQuestion(raw: string | null): Question | null {
   return JSON.parse(raw) as Question;
 }
 
-let eingabenCache: Map<string, { vorgabe: string | null; werte: string | null; typ: string | null }> | null = null;
+let eingabenCache: Map<string, { vorgabe: string | null; werte: string | null; typ: string | null; frage: string | null }> | null = null;
 let forlaCache: Map<string, string> | null = null;
 
 export const WizardApi = {

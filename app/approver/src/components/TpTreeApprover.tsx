@@ -84,6 +84,9 @@ function renderNode(
             regel: regelLabel,
           })}
         </p>
+        <p style={{ ...metaStyle, fontFamily: 'monospace', fontSize: '11px', userSelect: 'all' }}>
+          {tp.tpKey}
+        </p>
       </div>
       <div style={rightColStyle}>
         {isNew && (

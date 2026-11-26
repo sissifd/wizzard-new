@@ -217,13 +217,18 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
     a2aSending || (phase !== 'new' && (phase !== 'interview' || question === null));
 
   const handleChatInput = (v: string) => {
+    const trimmed = v.trim();
     if (phase === 'new') {
-      void handleA2aInput(v);
-    } else if (v.trim().startsWith('?')) {
-      // Meta-Frage: offene Pflichtangaben anzeigen
-      void handleMetaQuestion(v.trim());
+      void handleA2aInput(trimmed);
+    } else if (
+      trimmed.startsWith('?') ||
+      trimmed.endsWith('?') ||
+      /^(welche[nr]?|wie|was|warum|wann|wer|wo)\b/i.test(trimmed)
+    ) {
+      // Route natural-language questions to meta handler instead of answer validation
+      void handleMetaQuestion(trimmed);
     } else {
-      void handleSubmit(v, 'human-confirmed');
+      void handleSubmit(trimmed, 'human-confirmed');
     }
   };
 

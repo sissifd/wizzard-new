@@ -93,12 +93,12 @@ export const WizardApi = {
     return value;
   },
 
-  async loadEingaben(): Promise<Map<string, { vorgabe: string | null; werte: string | null; typ: string | null }>> {
+  async loadEingaben(): Promise<Map<string, { vorgabe: string | null; werte: string | null; typ: string | null; frage: string | null }>> {
     if (eingabenCache) return eingabenCache;
-    const { value } = await get<{ value: Array<{ ID: string; vorgabe: string | null; werte: string | null; typ: string | null }> }>(
-      '/wizard/Eingaben?$select=ID,vorgabe,werte,typ'
+    const { value } = await get<{ value: Array<{ ID: string; vorgabe: string | null; werte: string | null; typ: string | null; frage: string | null }> }>(
+      '/wizard/Eingaben?$select=ID,vorgabe,werte,typ,frage'
     );
-    eingabenCache = new Map(value.map((row) => [row.ID, { vorgabe: row.vorgabe, werte: row.werte, typ: row.typ }]));
+    eingabenCache = new Map(value.map((row) => [row.ID, { vorgabe: row.vorgabe, werte: row.werte, typ: row.typ, frage: row.frage }]));
     return eingabenCache;
   },
 

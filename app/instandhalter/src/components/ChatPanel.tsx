@@ -211,10 +211,14 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
     if (!session) return;
     dispatch({ type: 'ADD_MSG', payload: { kind: 'user', text } });
     try {
-      const openFields = await WizardApi.getOpenFields(session.sessionId);
+      const [openFields, eingaben] = await Promise.all([
+        WizardApi.getOpenFields(session.sessionId),
+        WizardApi.loadEingaben(),
+      ]);
+      const labels = openFields.map((id) => eingaben.get(id)?.frage ?? id);
       const answer = openFields.length === 0
         ? 'Alle Pflichtangaben sind beantwortet. Du kannst jetzt einreichen.'
-        : `Es fehlen noch ${openFields.length} Pflichtangaben: ${openFields.slice(0, 5).join(', ')}${openFields.length > 5 ? ` … und ${openFields.length - 5} weitere` : ''}.`;
+        : `Es fehlen noch ${openFields.length} Pflichtangaben:\n${labels.slice(0, 5).map(l => `• ${l}`).join('\n')}${openFields.length > 5 ? `\n• … und ${openFields.length - 5} weitere` : ''}`;
       dispatch({ type: 'ADD_MSG', payload: { kind: 'bot', text: answer } });
     } catch {
       dispatch({ type: 'ADD_MSG', payload: { kind: 'error', text: 'Konnte offene Felder nicht laden.' } });
@@ -225,8 +229,9 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
     if (!session) return;
     dispatch({ type: 'ADD_MSG', payload: { kind: 'bot', text: 'Ich übernehme alle Standardwerte aus dem Regelwerk und reiche ein …' } });
     try {
-      await WizardApi.bulkSubmitWithDefaults(session.sessionId);
+      const result = await WizardApi.bulkSubmitWithDefaults(session.sessionId);
       dispatch({ type: 'SUBMITTED' });
+      dispatch({ type: 'ADD_MSG', payload: { kind: 'done', text: `Einreichung abgeschlossen! ${result.defaultedCount} Standardwerte übernommen — ${tps.length} Technische Plätze werden nach Freigabe angelegt.` } });
     } catch (err) {
       dispatch({ type: 'ADD_MSG', payload: { kind: 'error', text: err instanceof Error ? err.message : 'Fehler beim Einreichen.' } });
     }

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Instandhalter – Weiche aufnehmen</title>
+<script src="./support.js"></script>
+<script src="/_blob/1864f11f8317d1759025c2f24d4c7708"></script>
+<script src="/_blob/4058f50d3f949ff97f2dbc7cf3a0f0fd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"72";src:url(/_blob/46a36aa8f4f9e3ed782beb5a177c7680) format("woff2")}
+@font-face{font-family:"72full";src:url(/_blob/46a36aa8f4f9e3ed782beb5a177c7680) format("woff2")}
+@font-face{font-family:"72-Bold";src:url(/_blob/6a248817d64899c3f51087087c68917a) format("woff2")}
+@font-face{font-family:"72-Boldfull";src:url(/_blob/6a248817d64899c3f51087087c68917a) format("woff2")}
+@font-face{font-family:"72-Semibold";src:url(/_blob/ca363ed7360f1258b48bff93b09c4522) format("woff2")}
+@font-face{font-family:"72-Semiboldfull";src:url(/_blob/ca363ed7360f1258b48bff93b09c4522) format("woff2")}
+@font-face{font-family:"72-SemiboldDuplex";src:url(/_blob/7509f1fe7e324a2d4bf344c860941a22) format("woff2")}
+@font-face{font-family:"72-SemiboldDuplexfull";src:url(/_blob/7509f1fe7e324a2d4bf344c860941a22) format("woff2")}
+body{margin:0;background:var(--sapBackgroundColor)}
+a{color:var(--sapLinkColor)}a:hover{color:var(--sapLink_Hover_Color)}
+</style>
+</helmet>
+<div style="width:1194px;height:834px;position:relative;overflow:hidden;display:flex;flex-direction:column;font-family:var(--sapFontFamily);color:var(--sapTextColor);background:var(--sapBackgroundColor)">
+  <ui5-shellbar primary-title="Weiche aufnehmen" secondary-title="TP-Wizard · Instandhalter" show-notifications="true" notifications-count="1">
+    <ui5-avatar slot="profile" initials="KM" color-scheme="Accent6"></ui5-avatar>
+  </ui5-shellbar>
+  <ui5-bar design="Subheader" style="flex:none">
+    <div slot="startContent" style="display:flex;align-items:center;gap:12px">
+      <ui5-title level="H4">{{ headTitle }}</ui5-title>
+      <ui5-tag design="{{ statusDesign }}">{{ statusText }}</ui5-tag>
+    </div>
+    <ui5-button slot="endContent" icon="inbox" onClick="{{ openPanel }}">Meine Weichen</ui5-button>
+    <sc-if value="{{ canSubmit }}" hint-placeholder-val="{{ false }}"><ui5-button slot="endContent" design="Emphasized" icon="paper-plane" onClick="{{ openSubmit }}">Einreichen</ui5-button></sc-if>
+    <sc-if value="{{ cannotSubmit }}" hint-placeholder-val="{{ true }}"><ui5-button slot="endContent" design="Emphasized" icon="paper-plane" disabled="true">Einreichen</ui5-button></sc-if>
+  </ui5-bar>
+
+  <div style="flex:1;min-height:0;display:flex;gap:16px;padding:16px;box-sizing:border-box">
+    <section aria-label="Chat mit dem TP-Wizard" style="flex:0 0 480px;display:flex;flex-direction:column;background:var(--sapGroup_ContentBackground);border:1px solid var(--sapGroup_TitleBorderColor);border-radius:12px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--sapList_BorderColor)">
+        <ui5-avatar size="XS" icon="ai" color-scheme="Accent10"></ui5-avatar>
+        <div style="display:flex;flex-direction:column;flex:1">
+          <span style="font-family:var(--sapFontBoldFamily);font-size:14px">TP-Wizard</span>
+          <span style="font-size:12px;color:var(--sapContent_LabelColor)">Fragt nur, was das Regelwerk braucht · TPs rechnet die Engine</span>
+        </div>
+        <sc-if value="{{ inInterview }}" hint-placeholder-val="{{ false }}">
+          <ui5-button design="Transparent" icon="lead" tooltip="Demo: Angaben der Golden-Weiche NI_W2006 einspielen" onClick="{{ fillGolden }}">Demo</ui5-button>
+        </sc-if>
+      </div>
+      <div ref="{{ scrollRef }}" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px">
+        <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="3">
+          <sc-if value="{{ m.isUser }}" hint-placeholder-val="{{ false }}">
+            <div style="align-self:flex-end;max-width:80%;background:var(--sapButton_Emphasized_Background);color:var(--sapButton_Emphasized_TextColor);padding:8px 14px;border-radius:14px 14px 4px 14px;font-size:14px;line-height:1.4">{{ m.text }}</div>
+          </sc-if>
+          <sc-if value="{{ m.isBot }}" hint-placeholder-val="{{ true }}">
+            <div style="{{ m.style }}">{{ m.text }}</div>
+          </sc-if>
+        </sc-for>
+        <sc-if value="{{ isStart }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--sapList_BorderColor);border-radius:12px;background:var(--sapList_Background)">
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 12px">
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:0"><ui5-label for="ds" required="true" show-colon="true">Betriebsstelle</ui5-label><ui5-input id="ds" ref="{{ dsRef }}" value="NI" placeholder="DS100, z. B. NI" style="width:100%"></ui5-input></div>
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:0"><ui5-label for="wn" required="true" show-colon="true">Weichennummer</ui5-label><ui5-input id="wn" ref="{{ nrRef }}" value="2006" placeholder="z. B. 2006" style="width:100%"></ui5-input></div>
+              <div style="display:flex;flex-direction:column;gap:4px;min-width:0;grid-column:1 / -1"><ui5-label for="gb" required="true" show-colon="true">Grundbauform</ui5-label><ui5-select id="gb" ref="{{ gbRef }}" style="width:100%"><ui5-option value="EWR" selected="true">EWR – einfache Weiche rechts</ui5-option><ui5-option value="EWL">EWL – einfache Weiche links (noch kein Regelwerk)</ui5-option></ui5-select></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end"><ui5-button design="Emphasized" icon="add" onClick="{{ create }}">Weiche anlegen</ui5-button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hasQ }}" hint-placeholder-val="{{ false }}">
+          <div style="align-self:flex-start;max-width:92%;display:flex;flex-direction:column;gap:6px;background:var(--sapList_Background);border:1px solid var(--sapList_BorderColor);padding:10px 14px;border-radius:14px 14px 14px 4px">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <ui5-tag design="Set2" color-scheme="7" hide-state-icon="true">{{ q.area }}</ui5-tag>
+              <sc-if value="{{ q.required }}" hint-placeholder-val="{{ true }}"><ui5-tag design="Information" hide-state-icon="true">für TPs nötig</ui5-tag></sc-if>
+              <sc-if value="{{ q.notRequired }}" hint-placeholder-val="{{ false }}"><ui5-tag hide-state-icon="true">Stammdatum</ui5-tag></sc-if>
+            </div>
+            <span style="font-size:15px;line-height:1.4">{{ q.text }}</span>
+            <sc-if value="{{ q.hasDefault }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--sapContent_LabelColor)">Vorgabe aus dem Regelwerk: {{ q.vorgabe }}</span></sc-if>
+          </div>
+        </sc-if>
+      </div>
+      <sc-if value="{{ hasQ }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:8px;padding:10px 12px 0;border-top:1px solid var(--sapList_BorderColor)">
+          <sc-if value="{{ q.isMulti }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px;max-height:150px;overflow-y:auto">
+              <sc-for list="{{ q.multi }}" as="o" hint-placeholder-count="4"><ui5-checkbox text="{{ o.label }}" checked="{{ o.checked }}" onClick="{{ o.toggle }}"></ui5-checkbox></sc-for>
+            </div>
+          </sc-if>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{ q.chips }}" as="c" hint-placeholder-count="2"><ui5-button design="{{ c.design }}" onClick="{{ c.pick }}">{{ c.label }}</ui5-button></sc-for>
+          </div>
+        </div>
+      </sc-if>
+      <div style="display:flex;gap:8px;align-items:center;padding:10px 12px 12px">
+        <ui5-button icon="microphone" design="Transparent" accessible-name="Spracheingabe" tooltip="Spracheingabe"></ui5-button>
+        <ui5-input ref="{{ inputRef }}" placeholder="{{ placeholder }}" style="flex:1" accessible-name="Antwort an den TP-Wizard"></ui5-input>
+        <ui5-button icon="paper-plane" design="Emphasized" accessible-name="Senden" onClick="{{ sendText }}"></ui5-button>
+      </div>
+    </section>
+
+    <section aria-label="Live-Vorschau der TP-Struktur" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div style="background:var(--sapGroup_ContentBackground);border:1px solid var(--sapGroup_TitleBorderColor);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="font-family:var(--sapFontBoldFamily);font-size:16px">Technische Plätze</span>
+          <span style="font-size:13px;color:var(--sapContent_LabelColor)">{{ rootKey }}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+          <div style="display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:8px;background:var(--sapList_Background);border:1px solid var(--sapList_BorderColor)"><ui5-label>TPs gesamt</ui5-label><span style="font-size:24px;line-height:1.2;font-family:var(--sapFontBoldFamily)">{{ tpCount }}</span></div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:8px;background:var(--sapList_Background);border:1px solid var(--sapList_BorderColor)"><ui5-label>Pflicht (A)</ui5-label><span style="font-size:24px;line-height:1.2;font-family:var(--sapFontBoldFamily)">{{ aCount }}</span></div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:8px;background:var(--sapList_Background);border:1px solid var(--sapList_BorderColor)"><ui5-label>Optional (O)</ui5-label><span style="font-size:24px;line-height:1.2;font-family:var(--sapFontBoldFamily)">{{ oCount }}</span></div>
+          <div style="display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:8px;background:var(--sapList_Background);border:1px solid var(--sapList_BorderColor)"><ui5-label>Offene Pflichtangaben</ui5-label><span style="font-size:24px;line-height:1.2;font-family:var(--sapFontBoldFamily);color:{{ openColor }}">{{ openCount }}</span></div>
+        </div>
+      </div>
+      <sc-if value="{{ hinweis }}" hint-placeholder-val="{{ false }}"><ui5-message-strip design="Critical" hide-close-button="true">{{ hinweis }}</ui5-message-strip></sc-if>
+      <div style="flex:1;min-height:0;overflow-y:auto;background:var(--sapGroup_ContentBackground);border:1px solid var(--sapGroup_TitleBorderColor);border-radius:12px">
+        <sc-if value="{{ noTps }}" hint-placeholder-val="{{ false }}">
+          <ui5-illustrated-message name="SimpleEmptyList" title-text="Noch keine Weiche angelegt" subtitle-text="Gib links Betriebsstelle, Weichennummer und Grundbauform an. Die Pflicht-TPs entstehen dann automatisch."></ui5-illustrated-message>
+        </sc-if>
+        <sc-if value="{{ hasTps }}" hint-placeholder-val="{{ true }}">
+          <ui5-tree accessible-name="TP-Struktur">
+            <ui5-tree-item text="{{ rootText }}" icon="machine" expanded="true">
+              <sc-for list="{{ tree }}" as="a" hint-placeholder-count="5">
+                <ui5-tree-item text="{{ a.text }}" icon="org-chart" additional-text="{{ a.tag }}" additional-text-state="{{ a.state }}" expanded="true">
+                  <sc-for list="{{ a.kids }}" as="b" hint-placeholder-count="0">
+                    <ui5-tree-item text="{{ b.text }}" icon="wrench" additional-text="{{ b.tag }}" additional-text-state="{{ b.state }}" expanded="true">
+                      <sc-for list="{{ b.kids }}" as="c" hint-placeholder-count="0">
+                        <ui5-tree-item text="{{ c.text }}" icon="wrench" additional-text="{{ c.tag }}" additional-text-state="{{ c.state }}"></ui5-tree-item>
+                      </sc-for>
+                    </ui5-tree-item>
+                  </sc-for>
+                </ui5-tree-item>
+              </sc-for>
+            </ui5-tree-item>
+          </ui5-tree>
+        </sc-if>
+      </div>
+    </section>
+  </div>
+
+  <sc-if value="{{ panel }}" hint-placeholder-val="{{ false }}">
+    <aside aria-label="Meine Weichen" style="position:absolute;top:52px;right:0;bottom:0;width:520px;background:var(--sapGroup_ContentBackground);box-shadow:var(--sapContent_Shadow3);display:flex;flex-direction:column;z-index:5">
+      <ui5-bar design="Header">
+        <ui5-title slot="startContent" level="H4">Meine Weichen ({{ myCount }})</ui5-title>
+        <ui5-button slot="endContent" icon="decline" design="Transparent" accessible-name="Schließen" onClick="{{ closePanel }}"></ui5-button>
+      </ui5-bar>
+      <div style="flex:1;overflow-y:auto">
+        <ui5-list accessible-name="Meine Weichen">
+          <ui5-li-group header-text="Rückmeldung vom Approver">
+            <ui5-li icon="feedback" type="Navigation" description="NI-----WE---2005 · zurückgewiesen 24.11.2026" additional-text="Korrektur nötig" additional-text-state="Negative" onClick="{{ pickFb }}">Weiche 2005 · NI (Beispiel)</ui5-li>
+          </ui5-li-group>
+          <ui5-li-group header-text="Eingereicht">
+            <sc-if value="{{ submitted }}" hint-placeholder-val="{{ false }}">
+              <ui5-li icon="pending" description="{{ mySubDesc }}" additional-text="In Prüfung" additional-text-state="Information">{{ headTitle }}</ui5-li>
+            </sc-if>
+            <ui5-li icon="pending" description="NRB----WE----806 · 99 TPs · 25.11.2026, 10:40" additional-text="In Prüfung" additional-text-state="Information">Weiche 806 · NRB</ui5-li>
+          </ui5-li-group>
+        </ui5-list>
+      </div>
+      <sc-if value="{{ fbOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="border-top:1px solid var(--sapList_BorderColor);padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--sapList_Background)">
+          <div style="display:flex;align-items:center;gap:8px"><ui5-icon name="employee"></ui5-icon><span style="font-family:var(--sapFontBoldFamily)">Prüfkommentar (reviewComment)</span></div>
+          <ui5-message-strip design="Negative" hide-close-button="true">Laut Fertigmeldung ist ein abschließbarer Prüferschieber vorhanden. Bitte Angabe „Prüferschieber“ korrigieren.</ui5-message-strip>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <ui5-button design="Transparent" onClick="{{ closeFb }}">Schließen</ui5-button>
+            <ui5-button design="Emphasized" icon="edit" onClick="{{ closeFb }}">Angabe korrigieren</ui5-button>
+          </div>
+        </div>
+      </sc-if>
+    </aside>
+  </sc-if>
+
+  <sc-if value="{{ dlg }}" hint-placeholder-val="{{ false }}">
+    <ui5-dialog open="true" header-text="Weiche einreichen?" style="width:460px">
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.45">
+        <span>{{ rootKey }} mit {{ tpCount }} technischen Plätzen geht an den Approver.</span>
+        <sc-if value="{{ hasDefaults }}" hint-placeholder-val="{{ false }}"><ui5-message-strip design="Information" hide-close-button="true">{{ defaultsText }}</ui5-message-strip></sc-if>
+        <ui5-text>Nach S/4HANA wird erst nach der Freigabe geschrieben.</ui5-text>
+      </div>
+      <ui5-bar slot="footer" design="Footer">
+        <ui5-button slot="endContent" design="Emphasized" onClick="{{ doSubmit }}">Einreichen</ui5-button>
+        <ui5-button slot="endContent" design="Transparent" onClick="{{ closeDlg }}">Abbrechen</ui5-button>
+      </ui5-bar>
+    </ui5-dialog>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <ui5-toast open="true" placement="BottomCenter">{{ toast }}</ui5-toast>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1194,"height":834}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { session: null, status: 'new', msgs: [], prevKeys: [], multi: [], panel: false, fbOpen: false, dlg: false, toast: '' };
+    this.refs = {};
+  }
+  componentDidMount() { this.wait(); }
+  wait() { if (!window.TPW) { this.rt = setTimeout(() => this.wait(), 250); return; } this.bot('Hallo! Ich lege mit dir eine Weiche als TP-Struktur an. Welche Betriebsstelle, Weichennummer und Grundbauform?'); }
+  componentDidUpdate() { const e = this.el_scroll; if (e) e.scrollTop = e.scrollHeight; }
+  componentWillUnmount() { clearTimeout(this.tt); clearTimeout(this.rt); }
+  ref(n) { return this.refs[n] || (this.refs[n] = (el) => { this['el_' + n] = el; }); }
+  flash(t) { this.setState({ toast: '' }, () => this.setState({ toast: t })); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 3200); }
+  bot(text, kind) { this.setState((s) => ({ msgs: [...s.msgs, { isBot: true, text, kind: kind || 'normal' }] })); }
+  user(text) { this.setState((s) => ({ msgs: [...s.msgs, { isUser: true, text }] })); }
+  answer(val, src) {
+    const T = window.TPW, s = this.state, ses = s.session; const q = T.naechsteFrage(ses); if (!q) return;
+    const norm = T.normalisiereWert(q.id, val); const v = norm === null ? '' : norm;
+    const err = q.answerType === 'Einbauorte' && v === '' ? null : v === '' ? 'Bitte gib einen Wert an.' : T.pruefeWert(q.id, v);
+    this.user(v === '' ? 'Keine' : v.split(';').join(', '));
+    if (err) { this.bot(err, 'error'); return; }
+    const prev = T.ableitenTps(ses).tps; const next = { ...ses, answers: [...ses.answers, { questionId: q.id, answer: v, source: src || 'human-confirmed' }] };
+    const now = T.ableitenTps(next).tps; const neu = now.filter((t) => !prev.some((p) => p.tpKey === t.tpKey));
+    this.setState({ session: next, prevKeys: prev.map((t) => t.tpKey), multi: [] });
+    const n2 = T.naechsteFrage(next);
+    this.bot(neu.length ? '+' + neu.length + ' TP' + (neu.length > 1 ? 's' : '') + ': ' + neu.slice(0, 4).map((t) => t.tpKey.slice(16)).join(', ') + (neu.length > 4 ? ' …' : '') : 'Notiert.', 'ack');
+    if (!n2) this.bot('Alle Angaben sind erfasst: ' + now.length + ' technische Plätze. Prüf die Struktur rechts und reiche die Weiche ein.', 'done');
+  }
+  renderVals() {
+    const T = window.TPW, s = this.state, ses = s.session;
+    const style = (k) => 'align-self:flex-start;max-width:90%;padding:8px 14px;border-radius:14px 14px 14px 4px;font-size:14px;line-height:1.45;white-space:pre-line;' + (k === 'error' ? 'background:var(--sapErrorBackground);border:1px solid var(--sapErrorBorderColor)' : k === 'ack' ? 'background:transparent;color:var(--sapContent_LabelColor);font-size:13px;padding:2px 4px' : k === 'done' ? 'background:var(--sapSuccessBackground);border:1px solid var(--sapSuccessBorderColor)' : 'background:var(--sapList_Background);border:1px solid var(--sapList_BorderColor)');
+    const msgs = s.msgs.map((m) => ({ ...m, style: style(m.kind) }));
+    const base = { msgs, scrollRef: this.ref('scroll'), inputRef: this.ref('input'), dsRef: this.ref('ds'), nrRef: this.ref('nr'), gbRef: this.ref('gb'), toast: s.toast, panel: s.panel, fbOpen: s.fbOpen, dlg: s.dlg,
+      openPanel: () => this.setState({ panel: true }), closePanel: () => this.setState({ panel: false, fbOpen: false }), pickFb: () => this.setState({ fbOpen: true }), closeFb: () => this.setState({ fbOpen: false }),
+      closeDlg: () => this.setState({ dlg: false }), myCount: s.status === 'submitted' ? 3 : 2, submitted: s.status === 'submitted' };
+    if (!T || !ses) {
+      return { ...base, isStart: !!T, hasQ: false, q: {}, inInterview: false, headTitle: 'Neue Weiche', statusText: 'Entwurf', statusDesign: 'None', canSubmit: false, cannotSubmit: true, rootKey: 'Noch keine Weiche angelegt', tpCount: '–', aCount: '–', oCount: '–', openCount: '–', openColor: 'var(--sapContent_LabelColor)', noTps: true, hasTps: false, tree: [], placeholder: 'z. B. „NI, Weiche 2006, EWR“',
+        create: () => { const ds = (this.el_ds && this.el_ds.value || '').trim().toUpperCase(), nr = (this.el_nr && this.el_nr.value || '').trim(); const gb = (this.el_gb && this.el_gb.value) || 'EWR';
+          if (!ds || !nr) { this.bot('ds100, switchNumber und basicForm sind Pflichtfelder.', 'error'); return; }
+          const n = { ds100: ds, switchNumber: nr, basicForm: gb, answers: [] }; const erg = T.ableitenTps(n);
+          this.user(ds + ', Weiche ' + nr + ', ' + gb); this.setState({ session: n, status: 'open' });
+          this.bot(erg.tps.length ? 'Weiche ' + T.schluessel(n, '') + ' ist angelegt. Aus dem Regelwerk sind ' + erg.tps.length + ' Pflicht-TPs automatisch entstanden. Jetzt frage ich nur noch, was für die übrigen Plätze nötig ist.' : erg.hinweise[0] || 'Keine TPs abgeleitet.'); },
+        sendText: () => { const el = this.el_input; if (el && el.value) { this.bot('Bitte nutze oben das Formular – Betriebsstelle, Weichennummer und Grundbauform.'); el.value = ''; } } };
+    }
+    const erg = T.ableitenTps(ses); const tps = erg.tps; const q = s.status === 'open' ? T.naechsteFrage(ses) : null; const e = q ? T.eingabe(q.id) : null;
+    const prev = s.prevKeys; const node = (t) => ({ text: t.tpKey.slice(16) + ' · ' + t.tpLabel, tag: (prev.length && !prev.includes(t.tpKey) ? 'Neu · ' : '') + (t.isAutomatic ? 'A' : 'O'), state: prev.length && !prev.includes(t.tpKey) ? 'Positive' : t.isAutomatic ? 'None' : 'Information' });
+    const kids = (k) => tps.filter((t) => t.parentTpKey === k);
+    const tree = tps.filter((t) => !t.parentTpKey).map((a) => ({ ...node(a), kids: kids(a.tpKey).map((b) => ({ ...node(b), kids: kids(b.tpKey).map(node) })) }));
+    let qv = {};
+    if (q) {
+      const opts = q.answerType === 'JaNein' ? ['Ja', 'Nein'] : q.answerType === 'Auswahl' ? q.options : q.answerType === 'Menge' ? ['0', '1', '2', '3', '4', '5'] : [];
+      const chips = opts.map((o) => ({ label: o, design: e.vorgabe === o ? 'Emphasized' : 'Default', pick: () => this.answer(o) }));
+      if (q.answerType === 'Einbauorte') { chips.push({ label: 'Keine', design: 'Default', pick: () => this.answer('') }); chips.push({ label: 'Auswahl übernehmen (' + s.multi.length + ')', design: 'Emphasized', pick: () => this.answer(this.state.multi.join(';')) }); }
+      qv = { text: q.text, area: q.area, required: q.required, notRequired: !q.required, hasDefault: !!e.vorgabe, vorgabe: e.vorgabe, isMulti: q.answerType === 'Einbauorte', chips,
+        multi: q.answerType === 'Einbauorte' ? q.options.map((o) => { const f = T.katalog.forla.get(o); const on = s.multi.includes(o); return { label: (f ? f.bezeichnung : o), checked: on ? true : undefined,
+          toggle: () => { const m = this.state.multi.slice(); const i = m.indexOf(o); if (i >= 0) m.splice(i, 1); else m.push(o); this.setState({ multi: m }); } }; }) : [] };
+    }
+    const defaults = ses.answers.filter((a) => a.source === 'agent-default').length;
+    const aCount = tps.filter((t) => t.isAutomatic).length; const open = erg.offeneAngaben.length;
+    const stMap = { open: ['In Erfassung', 'Information'], submitted: ['Eingereicht', 'Information'] };
+    const done = s.status === 'open' && !q;
+    return { ...base, isStart: false, hasQ: !!q, q: qv, inInterview: !!q,
+      headTitle: 'Weiche ' + ses.switchNumber + ' · ' + ses.ds100, statusText: done ? 'Bereit zum Einreichen' : stMap[s.status][0], statusDesign: done ? 'Positive' : stMap[s.status][1],
+      canSubmit: done && open === 0 && tps.length > 0, cannotSubmit: !(done && open === 0 && tps.length > 0),
+      rootKey: T.schluessel(ses, '') + ' · ' + ses.basicForm, rootText: T.schluessel(ses, '') + ' · Weiche, Kreuzungsweiche', tpCount: tps.length, aCount, oCount: tps.length - aCount,
+      openCount: open, openColor: open ? 'var(--sapCriticalTextColor)' : 'var(--sapPositiveTextColor)', hinweis: ses.basicForm !== 'EWR' ? erg.hinweise[0] : '',
+      noTps: tps.length === 0, hasTps: tps.length > 0, tree, placeholder: q ? (q.answerType === 'Zahl' || q.answerType === 'Text' ? 'Wert eingeben' : 'Antwort tippen oder oben wählen') : 'Frage an den Wizard',
+      mySubDesc: T.schluessel(ses, '') + ' · ' + tps.length + ' TPs · heute', hasDefaults: defaults > 0, defaultsText: defaults + ' Angaben stammen aus Vorgaben des Regelwerks. Der Approver sieht sie als „prüfen“.',
+      sendText: () => { const el = this.el_input; const v = el && el.value ? el.value.trim() : ''; if (!v) return; el.value = ''; if (q) this.answer(v); else { this.user(v); this.bot('Alle Angaben sind erfasst. Du kannst die Weiche jetzt einreichen.'); } },
+      fillGolden: () => { const g = T.golden.NI2006; if (ses.ds100 !== 'NI' || ses.switchNumber !== '2006') { this.bot('Die Demo-Werte gehören zur Golden-Weiche NI 2006. Lege dafür NI / 2006 / EWR an.', 'error'); return; }
+        const prevK = tps.map((t) => t.tpKey); const next = { ...ses, answers: g.answers.map((a) => ({ questionId: a.questionId, answer: a.answer, source: a.source })) };
+        this.setState({ session: next, prevKeys: prevK }); this.user('Demo: Angaben aus NI_W2006 übernehmen'); this.bot('Übernommen: ' + next.answers.length + ' Angaben. Ergebnis: ' + T.ableitenTps(next).tps.length + ' TPs – identisch mit dem Golden-Ergebnis.', 'done'); },
+      openSubmit: () => this.setState({ dlg: false }, () => this.setState({ dlg: true })),
+      doSubmit: () => { this.setState({ dlg: false, status: 'submitted' }); this.flash('Eingereicht (submitSession) · ' + tps.length + ' TPs'); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Approver – Weichen prüfen und freigeben</title>
+<script src="./support.js"></script>
+<script src="/_blob/1864f11f8317d1759025c2f24d4c7708"></script>
+<script src="/_blob/4058f50d3f949ff97f2dbc7cf3a0f0fd"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:"72";src:url(/_blob/46a36aa8f4f9e3ed782beb5a177c7680) format("woff2")}
+@font-face{font-family:"72full";src:url(/_blob/46a36aa8f4f9e3ed782beb5a177c7680) format("woff2")}
+@font-face{font-family:"72-Bold";src:url(/_blob/6a248817d64899c3f51087087c68917a) format("woff2")}
+@font-face{font-family:"72-Boldfull";src:url(/_blob/6a248817d64899c3f51087087c68917a) format("woff2")}
+@font-face{font-family:"72-Semibold";src:url(/_blob/ca363ed7360f1258b48bff93b09c4522) format("woff2")}
+@font-face{font-family:"72-Semiboldfull";src:url(/_blob/ca363ed7360f1258b48bff93b09c4522) format("woff2")}
+@font-face{font-family:"72-SemiboldDuplex";src:url(/_blob/7509f1fe7e324a2d4bf344c860941a22) format("woff2")}
+@font-face{font-family:"72-SemiboldDuplexfull";src:url(/_blob/7509f1fe7e324a2d4bf344c860941a22) format("woff2")}
+body{margin:0;background:var(--sapBackgroundColor)}
+a{color:var(--sapLinkColor)}a:hover{color:var(--sapLink_Hover_Color)}
+</style>
+</helmet>
+<div style="height:100vh;min-height:760px;display:flex;flex-direction:column;font-family:var(--sapFontFamily);color:var(--sapTextColor);background:var(--sapBackgroundColor)">
+  <ui5-shellbar primary-title="Weichen prüfen und freigeben" secondary-title="TP-Wizard · Approver" show-notifications="true" notifications-count="{{ pendingCount }}">
+    <ui5-avatar slot="profile" initials="TH" color-scheme="Accent3"></ui5-avatar>
+  </ui5-shellbar>
+  <ui5-flexible-column-layout layout="{{ fclLayout }}" style="flex:1;min-height:0">
+
+    <div slot="startColumn" style="height:100%;display:flex;flex-direction:column;background:var(--sapGroup_ContentBackground)">
+      <ui5-bar design="Header">
+        <ui5-title slot="startContent" level="H5">Weichenaufnahmen ({{ listCount }})</ui5-title>
+        <ui5-button slot="endContent" icon="upload" design="Transparent" tooltip="Weichenaufnahme aus Fertigmeldung (PDF) anlegen" onClick="{{ openDoc }}">Aus Dokument</ui5-button>
+      </ui5-bar>
+      <div style="flex:1;overflow-y:auto">
+        <ui5-list selection-mode="Single" accessible-name="Weichenaufnahmen">
+          <ui5-li-group header-text="Zu prüfen">
+            <sc-for list="{{ list }}" as="it" hint-placeholder-count="2">
+              <ui5-li icon="machine" description="{{ it.desc }}" additional-text="{{ it.status }}" additional-text-state="{{ it.state }}" selected="{{ it.isSel }}" onClick="{{ it.pick }}">{{ it.title }}</ui5-li>
+            </sc-for>
+          </ui5-li-group>
+        </ui5-list>
+      </div>
+    </div>
+
+    <ui5-dynamic-page slot="midColumn" style="height:100%" hide-pin-button="true">
+      <ui5-dynamic-page-title slot="titleArea">
+        <ui5-title slot="heading" level="H3">{{ cur.title }}</ui5-title>
+        <ui5-title slot="snappedHeading" level="H4">{{ cur.title }}</ui5-title>
+        <ui5-text slot="subheading">{{ cur.rootKey }} · Grundbauform {{ cur.basicForm }} · eingereicht {{ cur.submitted }}</ui5-text>
+        <ui5-toolbar slot="actionsBar" design="Transparent" accessible-name="Aktionen">
+          <sc-if value="{{ canAct }}" hint-placeholder-val="{{ true }}">
+            <ui5-toolbar-button design="Emphasized" icon="sys-enter-2" text="Freigeben" onClick="{{ openApprove }}"></ui5-toolbar-button>
+            <ui5-toolbar-button icon="add" text="TP hinzufügen" onClick="{{ openAdd }}"></ui5-toolbar-button>
+            <ui5-toolbar-button design="Transparent" text="Zurückweisen" overflow-priority="AlwaysOverflow" onClick="{{ openReject }}"></ui5-toolbar-button>
+          </sc-if>
+          <ui5-toolbar-button design="Transparent" icon="ai" text="Prüfassistent" overflow-priority="AlwaysOverflow" onClick="{{ toggleAssist }}"></ui5-toolbar-button>
+        </ui5-toolbar>
+      </ui5-dynamic-page-title>
+      <ui5-dynamic-page-header slot="headerArea">
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 24px;align-items:start">
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><ui5-label>Status</ui5-label><ui5-tag design="{{ cur.statusDesign }}">{{ cur.statusText }}</ui5-tag></div>
+          <div style="display:flex;flex-direction:column;gap:2px;align-items:flex-start"><ui5-label>Abgeleitete TPs</ui5-label><span style="font-size:20px;line-height:1.2;font-family:var(--sapFontBoldFamily)">{{ cur.tpCount }} <span style="font-size:12px;font-family:var(--sapFontFamily);color:var(--sapContent_LabelColor)">{{ cur.aCount }} A · {{ cur.oCount }} O</span></span></div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><ui5-label>Pflichtangaben</ui5-label><ui5-tag design="{{ cur.vollDesign }}">{{ cur.vollText }}</ui5-tag></div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><ui5-label>Gesetzte Vorgaben</ui5-label><ui5-tag design="{{ cur.vorgDesign }}">{{ cur.vorgText }}</ui5-tag></div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><ui5-label>Fertigmeldung</ui5-label><ui5-tag design="{{ cur.fmDesign }}">{{ cur.fmText }}</ui5-tag></div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><ui5-label>Regelwerk-Klärungen</ui5-label><ui5-tag design="{{ cur.klDesign }}">{{ cur.klText }}</ui5-tag></div>
+        </div>
+      </ui5-dynamic-page-header>
+
+      <div style="padding:0 0 24px;display:flex;flex-direction:column;gap:12px">
+        <sc-if value="{{ cur.isCreated }}" hint-placeholder-val="{{ false }}">
+          <ui5-message-strip design="Positive" hide-close-button="true">Write-Back abgeschlossen (Mock-Port): {{ cur.tpCount }} technische Plätze angelegt, 0 Fehler.</ui5-message-strip>
+        </sc-if>
+        <sc-if value="{{ cur.isRejected }}" hint-placeholder-val="{{ false }}">
+          <ui5-message-strip design="Negative" hide-close-button="true">Zur Korrektur zurückgegeben: {{ cur.reviewComment }}</ui5-message-strip>
+        </sc-if>
+        <div role="tablist" aria-label="Bereiche der Weichenaufnahme" style="display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--sapList_BorderColor);background:var(--sapObjectHeader_Background);padding:0 8px">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+            <div style="display:flex;flex-direction:column;align-items:stretch;flex:none">
+              <ui5-button design="Transparent" role="tab" accessible-name="{{ t.label }}" onClick="{{ t.pick }}" style="margin:6px 0 2px">{{ t.label }}</ui5-button>
+              <div style="{{ t.bar }}"></div>
+            </div>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ tabIs.tp }}" hint-placeholder-val="{{ true }}">
+          <div style="background:var(--sapGroup_ContentBackground);border:1px solid var(--sapGroup_TitleBorderColor);border-radius:12px;overflow:hidden">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--sapList_BorderColor)">
+              <span style="font-family:var(--sapFontBoldFamily);flex:1;min-width:160px">TP-Struktur</span>
+              <ui5-tag design="Information" hide-state-icon="true">A = automatisch</ui5-tag>
+              <ui5-tag design="Set2" color-scheme="6" hide-state-icon="true">O = aus Angabe</ui5-tag>
+            </div>
+            <ui5-tree accessible-name="Abgeleitete technische Plätze">
+              <ui5-tree-item text="{{ cur.rootKey }} · Weiche, Kreuzungsweiche" icon="machine" expanded="true">
+                <sc-for list="{{ tree }}" as="a" hint-placeholder-count="6">
+                  <ui5-tree-item-custom expanded="true">
+                    <div slot="content" style="{{ a.row }}">
+                      <div style="display:flex;flex-direction:column;min-width:0;flex:1"><span style="font-family:var(--sapFontBoldFamily);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.suffix }} · {{ a.tpLabel }}</span><span style="font-size:12px;color:var(--sapContent_LabelColor);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.meta }}</span></div>
+                      <sc-if value="{{ a.isNew }}" hint-placeholder-val="{{ false }}"><ui5-tag design="Positive" hide-state-icon="true">Neu</ui5-tag></sc-if>
+                      <sc-if value="{{ a.klaerung }}" hint-placeholder-val="{{ false }}"><ui5-tag design="Critical">Klärung {{ a.klaerungNr }}</ui5-tag></sc-if>
+                      <ui5-tag design="{{ a.aoDesign }}" color-scheme="6" hide-state-icon="true">{{ a.ao }}</ui5-tag>
+                      <ui5-button icon="hint" design="Transparent" tooltip="Erzeugende Regel {{ a.regel }} erklären" accessible-name="Regel erklären" onClick="{{ a.pick }}"></ui5-button>
+                    </div>
+                    <sc-for list="{{ a.kids }}" as="b" hint-placeholder-count="0">
+                      <ui5-tree-item-custom expanded="true">
+                        <div slot="content" style="{{ b.row }}">
+                          <div style="display:flex;flex-direction:column;min-width:0;flex:1"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.suffix }} · {{ b.tpLabel }}</span><span style="font-size:12px;color:var(--sapContent_LabelColor);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.meta }}</span></div>
+                          <sc-if value="{{ b.isNew }}" hint-placeholder-val="{{ false }}"><ui5-tag design="Positive" hide-state-icon="true">Neu</ui5-tag></sc-if>
+                          <sc-if value="{{ b.klaerung }}" hint-placeholder-val="{{ false }}"><ui5-tag design="Critical">Klärung {{ b.klaerungNr }}</ui5-tag></sc-if>
+                          <ui5-tag design="{{ b.aoDesign }}" color-scheme="6" hide-state-icon="true">{{ b.ao }}</ui5-tag>
+                          <ui5-button icon="hint" design="Transparent" tooltip="Erzeugende Regel {{ b.regel }} erklären" accessible-name="Regel erklären" onClick="{{ b.pick }}"></ui5-button>
+                        </div>
+                        <sc-for list="{{ b.kids }}" as="c" hint-placeholder-count="0">
+                          <ui5-tree-item-custom>
+                            <div slot="content" style="{{ c.row }}">
+                              <div style="display:flex;flex-direction:column;min-width:0;flex:1"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.suffix }} · {{ c.tpLabel }}</span><span style="font-size:12px;color:var(--sapContent_LabelColor);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.meta }}</span></div>
+                              <sc-if value="{{ c.isNew }}" hint-placeholder-val="{{ false }}"><ui5-tag design="Positive" hide-state-icon="true">Neu</ui5-tag></sc-if>
+                              <sc-if value="{{ c.klaerung }}" hint-placeholder-val="{{ false }}"><ui5-tag design="Critical">Klärung {{ c.klaerungNr }}</ui5-tag></sc-if>
+                              <ui5-tag design="{{ c.aoDesign }}" color-scheme="6" hide-state-icon="true">{{ c.ao }}</ui5-tag>
+                              <ui5-button icon="hint" design="Transparent" tooltip="Erzeugende Regel {{ c.regel }} erklären" accessible-name="Regel erklären" onClick="{{ c.pick }}"></ui5-button>
+                            </div>
+                          </ui5-tree-item-custom>
+                        </sc-for>
+                      </ui5-tree-item-custom>
+                    </sc-for>
+                  </ui5-tree-item-custom>
+                </sc-for>
+              </ui5-tree-item>
+            </ui5-tree>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ tabIs.ang }}" hint-placeholder-val="{{ false }}">
+          <div style="background:var(--sapGroup_ContentBackground);border:1px solid var(--sapGroup_TitleBorderColor);border-radius:12px;overflow:hidden">
+            <ui5-list accessible-name="Angaben der Weichenaufnahme">
+              <sc-for list="{{ areas }}" as="g" hint-placeholder-count="3">
+                <ui5-li-group header-text="{{ g.name }}">
+                  <sc-for list="{{ g.items }}" as="a" hint-placeholder-count="3">
+                    <ui5-li-custom>
+                      <div style="display:flex;align-items:center;gap:12px;width:100%;padding:8px 0;min-width:0">
+                        <div style="display:flex;flex-direction:column;flex:1;min-width:0"><span>{{ a.frage }}</span><span style="font-size:12px;color:var(--sapContent_LabelColor)">{{ a.id }}{{ a.belegSep }}{{ a.beleg }}</span></div>
+                        <span style="font-family:var(--sapFontBoldFamily);max-width:200px;text-align:right;word-break:break-word">{{ a.wert }}</span>
+                        <ui5-tag design="{{ a.hDesign }}" hide-state-icon="true">{{ a.herkunft }}</ui5-tag>
+                        <sc-if value="{{ canAct }}" hint-placeholder-val="{{ true }}"><ui5-button icon="edit" design="Transparent" accessible-name="Angabe ändern" tooltip="Angabe ändern" onClick="{{ a.edit }}"></ui5-button></sc-if>
+                      </div>
+                    </ui5-li-custom>
+                  </sc-for>
+                </ui5-li-group>
+              </sc-for>
+            </ui5-list>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ tabIs.fm }}" hint-placeholder-val="{{ false }}">
+          <div style="background:var(--sapGroup_ContentBackground);border:1px solid var(--sapGroup_TitleBorderColor);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+            <sc-if value="{{ fm.none }}" hint-placeholder-val="{{ true }}">
+              <ui5-text>Die händisch erfasste Fertigmeldung (PDF, digital) wird als Text gelesen. Der Agent schlägt Werte mit wörtlicher Textstelle vor; übernommen wird nur, was wörtlich in der Fertigmeldung steht und zum Typ der Angabe passt.</ui5-text>
+              <div style="display:flex;flex-direction:column;gap:4px"><ui5-label for="fu" show-colon="true">PDF-Datei</ui5-label><ui5-file-uploader id="fu" accept=".pdf" placeholder="Fertigmeldung als PDF auswählen"></ui5-file-uploader></div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--sapList_BorderColor);border-radius:8px;background:var(--sapList_Background)">
+                <ui5-icon name="pdf-attachment"></ui5-icon>
+                <div style="flex:1;min-width:180px;display:flex;flex-direction:column"><span>{{ fm.fileName }}</span><span style="font-size:12px;color:var(--sapContent_LabelColor)">Beispieltext, Werte aus Golden-Weiche {{ fm.golden }}</span></div>
+                <ui5-button design="Emphasized" icon="ai" disabled="{{ fm.noSample }}" onClick="{{ runFm }}">Text extrahieren und abgleichen</ui5-button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ fm.has }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span style="font-family:var(--sapFontBoldFamily);flex:1">Vorschläge des Agenten ({{ fm.count }})</span>
+                <sc-if value="{{ fm.canApply }}" hint-placeholder-val="{{ true }}"><ui5-button design="Emphasized" icon="accept" onClick="{{ applyFm }}">Geprüfte Werte übernehmen ({{ fm.okCount }})</ui5-button></sc-if>
+              </div>
+              <ui5-list accessible-name="Vorschläge aus der Fertigmeldung" separators="Inner">
+                <sc-for list="{{ fm.rows }}" as="p" hint-placeholder-count="4">
+                  <ui5-li-custom>
+                    <div style="display:flex;gap:12px;width:100%;padding:10px 0;align-items:flex-start;min-width:0">
+                      <ui5-icon name="{{ p.icon }}" style="{{ p.iconStyle }}"></ui5-icon>
+                      <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0">
+                        <span>{{ p.frage }} <span style="font-size:12px;color:var(--sapContent_LabelColor)">({{ p.angabe }})</span></span>
+                        <span style="font-size:13px">Bisher <b>{{ p.bisher }}</b> → lt. Dokument <b>{{ p.wert }}</b></span>
+                        <span style="font-size:12px;font-style:italic;color:var(--sapContent_LabelColor)">„{{ p.textstelle }}“</span>
+                        <span style="font-size:12px;color:var(--sapContent_LabelColor)">{{ p.grund }}</span>
+                      </div>
+                      <ui5-tag design="{{ p.design }}">{{ p.result }}</ui5-tag>
+                    </div>
+                  </ui5-li-custom>
+                </sc-for>
+              </ui5-list>
+              <ui5-panel header-text="Extrahierter Text der Fertigmeldung" collapsed="true">
+                <div style="white-space:pre-line;font-size:13px;line-height:1.5">{{ fm.text }}</div>
+              </ui5-panel>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ tabIs.hint }}" hint-placeholder-val="{{ false }}">
+          <div style="background:var(--sapGroup_ContentBackground);border:1px solid var(--sapGroup_TitleBorderColor);border-radius:12px;overflow:hidden">
+            <ui5-list accessible-name="Hinweise">
+              <ui5-li-group header-text="Gesetzte Vorgaben prüfen ({{ vorgCount }})">
+                <sc-for list="{{ vorgHints }}" as="v" hint-placeholder-count="3">
+                  <ui5-li-custom>
+                    <div style="display:flex;align-items:center;gap:12px;width:100%;padding:8px 0">
+                      <ui5-icon name="message-information" style="color:var(--sapInformativeElementColor)"></ui5-icon>
+                      <div style="flex:1;display:flex;flex-direction:column;min-width:0"><span>{{ v.frage }}: <b>{{ v.wert }}</b></span><span style="font-size:12px;color:var(--sapContent_LabelColor)">Vorgabe aus dem Regelwerk · {{ v.area }}</span></div>
+                      <sc-if value="{{ canAct }}" hint-placeholder-val="{{ true }}">
+                        <ui5-button design="Transparent" onClick="{{ v.edit }}">Ändern</ui5-button>
+                        <ui5-button onClick="{{ v.confirm }}">Bestätigen</ui5-button>
+                      </sc-if>
+                    </div>
+                  </ui5-li-custom>
+                </sc-for>
+              </ui5-li-group>
+              <ui5-li-group header-text="Offene Regelwerk-Klärungen ({{ klCount }})">
+                <sc-for list="{{ klHints }}" as="k" hint-placeholder-count="2">
+                  <ui5-li icon="message-warning" description="{{ k.text }}" additional-text="Regel {{ k.regel }}" wrapping-type="Normal">Klärung {{ k.nr }} · {{ k.tp }}</ui5-li>
+                </sc-for>
+              </ui5-li-group>
+            </ui5-list>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ tabIs.log }}" hint-placeholder-val="{{ false }}">
+          <div style="background:var(--sapGroup_ContentBackground);border:1px solid var(--sapGroup_TitleBorderColor);border-radius:12px;padding:12px 16px">
+            <ui5-timeline accessible-name="Verlauf">
+              <sc-for list="{{ log }}" as="l" hint-placeholder-count="2">
+                <ui5-timeline-item icon="{{ l.icon }}" title-text="{{ l.title }}" subtitle-text="{{ l.sub }}"></ui5-timeline-item>
+              </sc-for>
+            </ui5-timeline>
+          </div>
+        </sc-if>
+      </div>
+    </ui5-dynamic-page>
+
+    <div slot="endColumn" style="height:100%;display:flex;flex-direction:column;background:var(--sapGroup_ContentBackground)">
+      <ui5-bar design="Header">
+        <div slot="startContent" style="display:flex;align-items:center;gap:8px">
+          <ui5-avatar size="XS" icon="ai" color-scheme="Accent10"></ui5-avatar>
+          <ui5-title level="H5">Prüfassistent</ui5-title>
+        </div>
+        <ui5-button slot="endContent" icon="decline" design="Transparent" accessible-name="Prüfassistent schließen" onClick="{{ toggleAssist }}"></ui5-button>
+      </ui5-bar>
+      <div ref="{{ scrollRef }}" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.45">
+        <sc-for list="{{ chat }}" as="c" hint-placeholder-count="2">
+          <sc-if value="{{ c.isUser }}" hint-placeholder-val="{{ false }}">
+            <div style="align-self:flex-end;max-width:85%;background:var(--sapButton_Emphasized_Background);color:var(--sapButton_Emphasized_TextColor);padding:8px 12px;border-radius:12px 12px 4px 12px">{{ c.text }}</div>
+          </sc-if>
+          <sc-if value="{{ c.isBot }}" hint-placeholder-val="{{ true }}">
+            <div style="align-self:flex-start;max-width:94%;display:flex;flex-direction:column;gap:4px">
+              <div style="background:var(--sapList_Background);border:1px solid var(--sapList_BorderColor);padding:8px 12px;border-radius:12px 12px 12px 4px;white-space:pre-line">{{ c.text }}</div>
+              <span style="font-size:11px;color:var(--sapContent_LabelColor)">{{ c.src }}</span>
+            </div>
+          </sc-if>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0">
+        <sc-for list="{{ chips }}" as="q" hint-placeholder-count="3">
+          <ui5-button onClick="{{ q.ask }}">{{ q.label }}</ui5-button>
+        </sc-for>
+      </div>
+      <div style="display:flex;gap:8px;padding:12px">
+        <ui5-input ref="{{ askRef }}" placeholder="z. B. Warum gibt es ZUBA-WA-02UEG-?" accessible-name="Frage an den Prüfassistenten" style="flex:1"></ui5-input>
+        <ui5-button icon="paper-plane" design="Emphasized" accessible-name="Senden" onClick="{{ askFree }}"></ui5-button>
+      </div>
+    </div>
+  </ui5-flexible-column-layout>
+
+  <sc-if value="{{ dEdit }}" hint-placeholder-val="{{ false }}">
+    <ui5-dialog open="true" header-text="Angabe ändern" style="width:520px">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <ui5-label show-colon="true">{{ ed.area }} · {{ ed.id }}</ui5-label>
+        <span style="font-family:var(--sapFontBoldFamily)">{{ ed.frage }}</span>
+        <ui5-text>Bisher: {{ ed.bisher }} ({{ ed.herkunft }}) · Typ {{ ed.typ }}</ui5-text>
+        <sc-if value="{{ ed.isChoice }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{ ed.options }}" as="o" hint-placeholder-count="2"><ui5-button design="{{ o.design }}" onClick="{{ o.pick }}">{{ o.label }}</ui5-button></sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ ed.isMulti }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px">
+            <sc-for list="{{ ed.multi }}" as="o" hint-placeholder-count="4"><ui5-checkbox text="{{ o.label }}" checked="{{ o.checked }}" onClick="{{ o.toggle }}"></ui5-checkbox></sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ ed.isFree }}" hint-placeholder-val="{{ false }}">
+          <ui5-input ref="{{ edRef }}" value="{{ ed.cur }}" accessible-name="Neuer Wert"></ui5-input>
+        </sc-if>
+        <sc-if value="{{ ed.error }}" hint-placeholder-val="{{ false }}"><ui5-message-strip design="Negative" hide-close-button="true">{{ ed.error }}</ui5-message-strip></sc-if>
+        <ui5-message-strip design="Information" hide-close-button="true">Die TP-Struktur wird nach dem Ändern aus dem Regelwerk neu abgeleitet.</ui5-message-strip>
+      </div>
+      <ui5-bar slot="footer" design="Footer">
+        <ui5-button slot="endContent" design="Emphasized" onClick="{{ saveEdit }}">Übernehmen</ui5-button>
+        <ui5-button slot="endContent" design="Transparent" onClick="{{ closeDlg }}">Abbrechen</ui5-button>
+      </ui5-bar>
+    </ui5-dialog>
+  </sc-if>
+
+  <sc-if value="{{ dAdd }}" hint-placeholder-val="{{ false }}">
+    <ui5-dialog open="true" header-text="Optionalen TP hinzufügen" style="width:560px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <ui5-text>TPs entstehen nur aus Angaben. Wähle einen optionalen Platz; die zugehörige Ja/Nein-Angabe wird auf „Ja“ gesetzt und die Struktur neu abgeleitet.</ui5-text>
+        <ui5-list selection-mode="SingleStart" accessible-name="Optionale technische Plätze">
+          <sc-for list="{{ kandidaten }}" as="k" hint-placeholder-count="4">
+            <ui5-li description="{{ k.desc }}" additional-text="Regel {{ k.regel }}" selected="{{ k.isSel }}" onClick="{{ k.pick }}">{{ k.bezeichnung }}</ui5-li>
+          </sc-for>
+        </ui5-list>
+      </div>
+      <ui5-bar slot="footer" design="Footer">
+        <ui5-button slot="endContent" design="Emphasized" onClick="{{ doAdd }}">Hinzufügen</ui5-button>
+        <ui5-button slot="endContent" design="Transparent" onClick="{{ closeDlg }}">Abbrechen</ui5-button>
+      </ui5-bar>
+    </ui5-dialog>
+  </sc-if>
+
+  <sc-if value="{{ dReject }}" hint-placeholder-val="{{ false }}">
+    <ui5-dialog open="true" header-text="Zur Korrektur zurückweisen" style="width:520px">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <ui5-label for="rj" required="true">Prüfkommentar (reviewComment)</ui5-label>
+        <ui5-textarea id="rj" ref="{{ rjRef }}" rows="4" value="{{ rejectText }}"></ui5-textarea>
+        <ui5-text>Der Kommentar erscheint beim Instandhalter unter „Meine Weichen“.</ui5-text>
+      </div>
+      <ui5-bar slot="footer" design="Footer">
+        <ui5-button slot="endContent" design="Emphasized" onClick="{{ doReject }}">Zurückweisen</ui5-button>
+        <ui5-button slot="endContent" design="Transparent" onClick="{{ closeDlg }}">Abbrechen</ui5-button>
+      </ui5-bar>
+    </ui5-dialog>
+  </sc-if>
+
+  <sc-if value="{{ dApprove }}" hint-placeholder-val="{{ false }}">
+    <ui5-dialog open="true" header-text="Freigeben und nach S/4HANA schreiben?" style="width:520px">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <ui5-text>{{ cur.tpCount }} technische Plätze unter {{ cur.rootKey }} werden per Bulk angelegt (bulkCreateFunctionalLocations). Im ersten Inkrement läuft der Write-Back gegen den Mock-Port.</ui5-text>
+        <sc-if value="{{ cur.hasWarn }}" hint-placeholder-val="{{ false }}"><ui5-message-strip design="Critical" hide-close-button="true">{{ cur.warnText }}</ui5-message-strip></sc-if>
+      </div>
+      <ui5-bar slot="footer" design="Footer">
+        <ui5-button slot="endContent" design="Emphasized" onClick="{{ runApprove }}">Freigeben</ui5-button>
+        <ui5-button slot="endContent" design="Transparent" onClick="{{ closeDlg }}">Abbrechen</ui5-button>
+      </ui5-bar>
+    </ui5-dialog>
+  </sc-if>
+
+  <sc-if value="{{ dDoc }}" hint-placeholder-val="{{ false }}">
+    <ui5-dialog open="true" header-text="Weichenaufnahme aus Fertigmeldung anlegen" style="width:560px">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <ui5-text>Für Weichen ohne Chat-Erfassung: Die händisch erfasste Fertigmeldung (PDF, digital) wird gelesen, der Weichenkopf erkannt und eine Session angelegt. Werte werden nur übernommen, wenn die Textstelle wörtlich im Dokument steht. Fehlende Pflichtangaben ergänzt du anschließend unter „Angaben“.</ui5-text>
+        <div style="display:flex;flex-direction:column;gap:4px"><ui5-label for="fu2" required="true" show-colon="true">PDF-Datei</ui5-label><ui5-file-uploader id="fu2" accept=".pdf" placeholder="Fertigmeldung als PDF auswählen" style="width:100%"></ui5-file-uploader></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--sapList_BorderColor);border-radius:8px;background:var(--sapList_Background)">
+          <ui5-icon name="pdf-attachment"></ui5-icon>
+          <div style="flex:1;display:flex;flex-direction:column"><span>Fertigmeldung_NI_W2007.pdf</span><span style="font-size:12px;color:var(--sapContent_LabelColor)">Beispieltext · Werte angelehnt an Golden-Weiche NI_W2006</span></div>
+          <ui5-tag design="Information">Ausgewählt</ui5-tag>
+        </div>
+        <sc-if value="{{ docExists }}" hint-placeholder-val="{{ false }}"><ui5-message-strip design="Critical" hide-close-button="true">Für NI Weiche 2007 gibt es bereits eine Aufnahme.</ui5-message-strip></sc-if>
+      </div>
+      <ui5-bar slot="footer" design="Footer">
+        <ui5-button slot="endContent" design="Emphasized" icon="ai" onClick="{{ runDoc }}">Lesen und anlegen</ui5-button>
+        <ui5-button slot="endContent" design="Transparent" onClick="{{ closeDlg }}">Abbrechen</ui5-button>
+      </ui5-bar>
+    </ui5-dialog>
+  </sc-if>
+
+  <sc-if value="{{ hasRun }}" hint-placeholder-val="{{ false }}">
+    <ui5-dialog open="true" header-text="{{ run.title }}" style="width:500px">
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:420px">
+        <sc-for list="{{ runSteps }}" as="x" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:10px;min-height:28px">
+            <sc-if value="{{ x.done }}" hint-placeholder-val="{{ true }}"><ui5-icon name="sys-enter-2" style="color:var(--sapPositiveElementColor)"></ui5-icon></sc-if>
+            <sc-if value="{{ x.active }}" hint-placeholder-val="{{ false }}"><ui5-busy-indicator active="true" size="S"></ui5-busy-indicator></sc-if>
+            <sc-if value="{{ x.wait }}" hint-placeholder-val="{{ false }}"><ui5-icon name="pending" style="color:var(--sapContent_NonInteractiveIconColor)"></ui5-icon></sc-if>
+            <div style="display:flex;flex-direction:column"><span>{{ x.label }}</span><span style="font-size:12px;color:var(--sapContent_LabelColor)">{{ x.tech }}</span></div>
+          </div>
+        </sc-for>
+      </div>
+      <ui5-bar slot="footer" design="Footer">
+        <sc-if value="{{ run.done }}" hint-placeholder-val="{{ false }}"><ui5-button slot="endContent" design="Emphasized" onClick="{{ closeRun }}">Schließen</ui5-button></sc-if>
+      </ui5-bar>
+    </ui5-dialog>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <ui5-toast open="true" placement="BottomCenter">{{ toast }}</ui5-toast>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      sel: 'NRB806', tab: 'tp', assist: true, dlg: '', run: null, toast: '', selTp: null, ed: null, edMulti: null, edVal: null, edErr: '', addSel: null,
+      sessions: {},
+      prevKeys: {},
+      log: {
+        NRB806: [{ icon: 'paper-plane', title: 'Eingereicht (submitSession)', sub: 'Instandhalter · 25.11.2026, 10:40' }],
+        NI2006: [{ icon: 'paper-plane', title: 'Eingereicht (submitSession)', sub: 'Instandhalter · 25.11.2026, 14:12' }]
+      },
+      chat: []
+    };
+    this.refs = {};
+  }
+  componentDidMount() { this.init(); }
+  init() {
+    const T = window.TPW;
+    if (!T) { this.retry = setTimeout(() => this.init(), 250); return; }
+    const c = (x) => ({ ...JSON.parse(JSON.stringify(x)), fm: null });
+    this.setState({ sessions: { NRB806: c(T.golden.NRB806), NI2006: c(T.golden.NI2006) } }, () => this.greet('NRB806'));
+  }
+  componentDidUpdate() { const e = this.el_scroll; if (e) e.scrollTop = e.scrollHeight; }
+  componentWillUnmount() { clearInterval(this.iv); clearTimeout(this.tt); clearTimeout(this.retry); }
+  tabRef(el) { if (el && !el._wired) { el._wired = true; el.addEventListener('tab-select', (e) => { const t = e.detail && e.detail.tab; const k = t && t.getAttribute('data-key'); if (k) this.setState({ tab: k }); }); } }
+  ref(n) { return this.refs[n] || (this.refs[n] = (el) => { this['el_' + n] = el; }); }
+  flash(t) { this.setState({ toast: '' }, () => this.setState({ toast: t })); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 3500); }
+  now() { const d = new Date(); return 'heute, ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  addLog(id, icon, title) { const s = this.state; this.setState({ log: { ...s.log, [id]: [...s.log[id], { icon, title, sub: 'Approver · ' + this.now() }] } }); }
+  bot(text, src) { this.setState((s) => ({ chat: [...s.chat, { isBot: true, text, src: src || 'Prüfassistent · Antwort aus der Engine' }] })); }
+  user(text) { this.setState((s) => ({ chat: [...s.chat, { isUser: true, text }] })); }
+  title(s) { return 'Weiche ' + s.switchNumber + ' · ' + s.ds100; }
+  greet(id) {
+    const T = window.TPW, s = this.state.sessions[id]; const erg = T.ableitenTps(s); const v = T.vollstaendigkeit(s);
+    const vorg = s.answers.filter((a) => a.source === 'agent-default').length;
+    this.setState({ chat: [] }, () => this.bot(this.title(s) + ': ' + erg.tps.length + ' TPs abgeleitet. ' + (v.vollstaendig ? 'Alle Pflichtangaben sind beantwortet.' : v.fehlendePflicht.length + ' Pflichtangaben fehlen.') + '\n' + vorg + ' Werte stammen aus Vorgaben und sollten bestätigt werden.' + (id === 'NRB806' ? '\nTipp: Gleiche die Fertigmeldung ab – sie enthält Werte, die von der Erfassung abweichen.' : ''), 'Prüfassistent · vollstaendigkeit() + ableitenTps()'));
+  }
+  setAnswer(id, qid, val, src, extra) {
+    const s = this.state, ses = s.sessions[id]; const T = window.TPW;
+    const prev = T.ableitenTps(ses).tps.map((t) => t.tpKey);
+    const answers = ses.answers.slice(); const i = answers.findIndex((a) => a.questionId === qid);
+    const old = i >= 0 ? answers[i] : null;
+    const row = { questionId: qid, answer: val, source: src, herkunft: src === 'agent' ? 'Dokument' : 'Manuell', agentProposal: old && old.answer !== val ? old.answer : (old && old.agentProposal) || null, ...(extra || {}) };
+    if (i >= 0) answers[i] = { ...old, ...row }; else answers.push(row);
+    const next = { ...ses, answers, status: ses.status === 'submitted' ? 'editing' : ses.status };
+    this.setState({ sessions: { ...s.sessions, [id]: next }, prevKeys: { ...s.prevKeys, [id]: prev } });
+    const now = T.ableitenTps(next).tps; return now.length - prev.length;
+  }
+  docSample() {
+    const v = [
+      ['radius', '190', 'Radius: 190 m'], ['stw_bauform', 'SETEDBRU', 'Stellwerksbauform: SETEDBRU'],
+      ['zgv_ve', '1', 'Anzahl Verschlussebenen Zungenvorrichtung: 1'], ['zgv_vsfa', 'Nein', 'Verschlussfachabdeckung: nein'],
+      ['zgv_zp', '0', 'Zungenprüfkontakte: 0'], ['zgv_zr', '3', 'Zungenrollvorrichtungspaare: 3'],
+      ['hz_bauart', '0', 'Herzstückbauart: 0 (starr)'], ['antrieb_art', 'elektromechanisch', 'Antriebsart: elektromechanisch'],
+      ['zgv_wa', '1', 'Antriebe Zungenvorrichtung: 1'], ['zgv_prss', 'Nein', 'Abschließbarer Prüferschieber: nicht vorhanden'],
+      ['wsig', '1', 'Weichensignale: 1 Wn-Signal'], ['heizung', 'elektrisch', 'Weichenheizung: elektrisch']
+    ];
+    const text = 'Fertigmeldung Weiche 2007 – Betriebsstelle NI\nGrundbauform: EWR (einfache Weiche rechts), ' + v.map((x) => x[2]).join('.\n') + '.\nBemerkung: Weichenüberwachung nicht dokumentiert.';
+    return { text, vorschlaege: v.map((x) => ({ angabe: x[0], wert: x[1], textstelle: x[2] })) };
+  }
+  answerFor(ses, id) { const a = ses.answers.find((x) => x.questionId === id); return a ? a.answer : undefined; }
+  explain(ses, tp) {
+    const T = window.TPW; const e = T.erklaere(ses, tp); if (!e) return;
+    const kl = (T.golden.klaerungen || []).find((k) => k.regel === tp.regel && ses.ds100 === 'NRB');
+    this.bot(tp.suffix + ' · ' + tp.tpLabel + '\nRegel ' + e.regel + ': Muster ' + e.muster + ' unter ' + e.eltern + ', Anzahl ' + e.anzahl + '\nBedingung: ' + e.bedingung + (e.werte.length ? '\nWerte: ' + e.werte.join('; ') : '') + '\nBeleg: ' + e.beleg + (e.hinweis ? '\nHinweis: ' + e.hinweis : '') + (kl ? '\nOffene Klärung ' + kl.nr + ': ' + kl.text : ''), 'Prüfassistent · erklaere() aus Regeltabelle');
+  }
+  startRun(title, steps, after) {
+    clearInterval(this.iv);
+    this.setState({ dlg: '', run: { title, steps, idx: 0, done: false } });
+    this.iv = setInterval(() => {
+      const r = this.state.run; if (!r) return clearInterval(this.iv);
+      if (r.idx + 1 >= r.steps.length) { clearInterval(this.iv); this.setState({ run: { ...r, idx: r.steps.length, done: true } }); after(); }
+      else this.setState({ run: { ...r, idx: r.idx + 1 } });
+    }, 900);
+  }
+  renderVals() {
+    const T = window.TPW; const s = this.state;
+    if (!T || !s.sessions[s.sel]) return { cur: {}, tabs: [], tps: [], tree: [], areas: [], tabIs: {}, tabSel: {}, tabRef: this.tabRef.bind(this), answers: [], list: [], chat: [], chips: [], fm: { none: true }, log: [], vorgHints: [], klHints: [], kandidaten: [], runSteps: [], run: {}, ed: {} };
+    const id = s.sel, ses = s.sessions[id]; const erg = T.ableitenTps(ses); const v = T.vollstaendigkeit(ses);
+    const KL = ses.ds100 === 'NRB' ? T.golden.klaerungen : [];
+    const prev = s.prevKeys[id];
+    const statusMap = { open: ['Zur Korrektur zurück', 'Negative'], submitted: ['Eingereicht', 'Information'], editing: ['In Bearbeitung', 'Critical'], approved: ['Freigegeben', 'Positive'], created: ['In S/4HANA angelegt', 'Positive'], failed: ['Fehler beim Anlegen', 'Negative'] };
+    const st = statusMap[ses.status] || ['?', 'None'];
+    const tps = erg.tps.map((t) => {
+      const suffix = t.tpKey.slice(16);
+      const kl = KL.find((k) => k.suffix === suffix);
+      return { ...t, suffix, ao: t.isAutomatic ? 'A' : 'O', aoDesign: t.isAutomatic ? 'Information' : 'Set2', isNew: !!(prev && !prev.includes(t.tpKey)),
+        klaerung: !!kl, klaerungNr: kl ? kl.nr : '', indent: 'display:flex;flex-direction:column;padding-left:' + (t.level * 18) + 'px',
+        meta: t.area + ' · Pos. ' + t.posNr + ' · PG ' + t.planergruppe + ' · Regel ' + t.regel,
+        row: 'display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:4px 8px 4px 0',
+        pick: () => { this.setState({ selTp: t.tpKey, assist: true }); this.user('Erkläre ' + suffix); this.explain(ses, { ...t, suffix }); } };
+    });
+    const klTps = tps.filter((t) => t.klaerung);
+    const kidsOf = (k) => tps.filter((t) => t.parentTpKey === k);
+    const tree = tps.filter((t) => !t.parentTpKey).map((a) => ({ ...a, kids: kidsOf(a.tpKey).map((b) => ({ ...b, kids: kidsOf(b.tpKey) })) }));
+    const aCount = tps.filter((t) => t.isAutomatic).length;
+    const vorgAns = ses.answers.filter((a) => a.source === 'agent-default');
+    const canAct = ses.status === 'submitted' || ses.status === 'editing';
+    const hMap = { Dokument: 'Positive', Vorgabe: 'Information', Manuell: 'None', Bestand: 'Set1', Stammdaten: 'Set1', Regel: 'Set1' };
+    const openEdit = (a) => () => { const e = T.eingabe(a.questionId); this.setState({ dlg: '', ed: a.questionId, edVal: a.answer, edErr: '', edMulti: e.typ === 'Einbauorte' ? (a.answer || '').split(';').filter(Boolean) : null }, () => this.setState({ dlg: 'edit' })); };
+    const answers = ses.answers.map((a) => { const e = T.eingabe(a.questionId) || {}; const herk = a.source === 'agent-default' ? 'Vorgabe' : a.herkunft || 'Manuell';
+      return { id: a.questionId, area: e.bereich, frage: e.frage, wert: a.answer === '' ? 'keine' : String(a.answer).split(';').join(', '), herkunft: herk + (a.source === 'thomas-edited' ? ' · geändert' : ''), hDesign: hMap[herk] || 'None', beleg: a.beleg || (a.agentProposal ? 'vorher: ' + a.agentProposal : ''), belegSep: (a.beleg || a.agentProposal) ? ' · ' : '', edit: openEdit(a) }; });
+    const areas = [];
+    if (!v.vollstaendig) areas.push({ name: 'Fehlende Pflichtangaben (' + v.fehlendePflicht.length + ')', items: v.fehlendePflicht.map((f) => ({ id: f.id, area: f.bereich, frage: f.frage, wert: 'fehlt', herkunft: 'offen', hDesign: 'Negative', beleg: '', belegSep: '', edit: openEdit({ questionId: f.id, answer: '' }) })) });
+    answers.forEach((a) => { let g = areas.find((x) => x.name === a.area); if (!g) { g = { name: a.area, items: [] }; areas.push(g); } g.items.push(a); });
+    const tabSel = {}, tabIs = {}; ['tp', 'ang', 'fm', 'hint', 'log'].forEach((k) => { tabSel[k] = s.tab === k ? true : undefined; tabIs[k] = s.tab === k; });
+    const tabs = [['tp', 'TP-Struktur (' + tps.length + ')'], ['ang', 'Angaben (' + ses.answers.length + ')' + (v.vollstaendig ? '' : ' · ' + v.fehlendePflicht.length + ' offen')], ['fm', 'Fertigmeldung'], ['hint', 'Hinweise'], ['log', 'Verlauf']].map(([k, label]) => ({ label,
+      bar: 'height:3px;border-radius:3px 3px 0 0;background:' + (s.tab === k ? 'var(--sapSelectedColor)' : 'transparent'), pick: () => this.setState({ tab: k }) }));
+    // Fertigmeldung
+    const fmS = ses.fm; const hasSample = id === 'NRB806';
+    let fm = { none: !fmS, has: !!fmS, fileName: hasSample ? 'Fertigmeldung_NRB_W806.pdf' : 'Fertigmeldung_NI_W2006.pdf', golden: hasSample ? 'NRB_W806' : 'NI_W2006', noSample: hasSample ? undefined : true };
+    if (fmS) {
+      const rows = (fmS.vorschlaege || T.golden.vorschlaegeNRB806).map((p) => { const ok = fmS.ueb.find((u) => u.questionId === p.angabe); const ab = fmS.abg.find((u) => u.angabe === p.angabe);
+        return { angabe: p.angabe, frage: (T.eingabe(p.angabe) || {}).frage, bisher: fmS.bisher[p.angabe] === '' ? 'keine' : fmS.bisher[p.angabe], wert: String(p.wert).split(';').join(', '), textstelle: p.textstelle, design: ok ? 'Positive' : 'Negative', result: ok ? (fmS.applied ? 'Übernommen' : 'Wörtlich gefunden') : 'Abgelehnt', icon: ok ? 'sys-enter-2' : 'error', iconStyle: ok ? 'color:var(--sapPositiveElementColor);flex:none' : 'color:var(--sapNegativeElementColor);flex:none', grund: ab ? ab.grund : 'Wert passt zum Typ ' + (T.eingabe(p.angabe) || {}).typ }; });
+      fm = { ...fm, rows, count: rows.length, okCount: fmS.ueb.length, canApply: !fmS.applied && canAct, text: fmS.text };
+    }
+    const vorgHints = vorgAns.map((a) => { const e = T.eingabe(a.questionId); return { frage: e.frage, wert: a.answer === '' ? 'keine' : a.answer, area: e.bereich, edit: openEdit(a),
+      confirm: () => { this.setAnswer(id, a.questionId, a.answer, 'human-confirmed'); this.addLog(id, 'accept', 'Vorgabe bestätigt: ' + a.questionId + ' = ' + (a.answer || 'keine')); } }; });
+    const klHints = klTps.map((t) => { const k = KL.find((x) => x.suffix === t.suffix); return { nr: k.nr, regel: k.regel, tp: t.suffix, text: k.text }; });
+    // Edit dialog
+    let ed = {};
+    if (s.ed) { const e = T.eingabe(s.ed); const a = ses.answers.find((x) => x.questionId === s.ed) || {};
+      const opts = e.typ === 'JaNein' ? ['Ja', 'Nein'] : e.typ === 'Auswahl' ? (e.werte || '').split(';') : e.typ === 'Menge' ? ['0', '1', '2', '3', '4', '5'] : [];
+      ed = { cur: s.edVal, id: e.ID, frage: e.frage, area: e.bereich, typ: e.typ, bisher: a.answer === undefined ? 'fehlt' : a.answer === '' ? 'keine' : a.answer, herkunft: a.answer === undefined ? 'offen' : a.source === 'agent-default' ? 'Vorgabe' : a.herkunft || 'Manuell',
+        isChoice: opts.length > 0, isMulti: e.typ === 'Einbauorte', isFree: ['Zahl', 'Text', 'Menge'].includes(e.typ), error: s.edErr,
+        options: opts.map((o) => ({ label: o, design: String(s.edVal) === o ? 'Emphasized' : 'Default', pick: () => this.setState({ edVal: o, edErr: '' }) })),
+        multi: (e.werte || '').split(';').map((o) => { const f = T.katalog.forla.get(o); const on = (s.edMulti || []).includes(o); return { label: o + (f ? ' · ' + f.bezeichnung : ''), checked: on ? true : undefined,
+          toggle: () => { const m = (this.state.edMulti || []).slice(); const i = m.indexOf(o); if (i >= 0) m.splice(i, 1); else m.push(o); this.setState({ edMulti: m }); } }; }) };
+    }
+    const kandidaten = T.optionaleKandidaten(ses).map((k) => ({ ...k, desc: k.frage + ' → Ja · unter ' + k.eltern, isSel: s.addSel === k.regel ? true : undefined, pick: () => this.setState({ addSel: k.regel }) }));
+    const sessIds = Object.keys(s.sessions);
+    const list = sessIds.map((k) => { const x = s.sessions[k]; const m = statusMap[x.status]; return { title: this.title(x), desc: T.schluessel(x, '') + ' · ' + T.ableitenTps(x).tps.length + ' TPs', status: m[0], state: m[1] === 'Critical' ? 'Critical' : m[1], isSel: k === id ? true : undefined,
+      pick: () => { if (this.state.sel !== k) { this.setState({ sel: k, selTp: null }); setTimeout(() => this.greet(k), 0); } } }; });
+    const warn = [];
+    if (!v.vollstaendig) warn.push(v.fehlendePflicht.length + ' Pflichtangaben fehlen');
+    if (vorgAns.length) warn.push(vorgAns.length + ' Vorgaben unbestätigt');
+    if (klTps.length) warn.push(klTps.length + ' TPs mit offener Regelwerk-Klärung');
+    if (id === 'NRB806' && !(fmS && fmS.applied)) warn.push('Fertigmeldung nicht abgeglichen');
+    const run = s.run;
+    const ask = (q, fn) => () => { this.user(q); fn(); };
+    return {
+      pendingCount: String(sessIds.filter((k) => ['submitted', 'editing'].includes(s.sessions[k].status)).length), listCount: list.length, list,
+      fclLayout: s.assist ? 'ThreeColumnsMidExpanded' : 'TwoColumnsMidExpanded', canAct,
+      cur: { title: this.title(ses), rootKey: T.schluessel(ses, ''), basicForm: ses.basicForm, submitted: id === 'NRB806' ? '25.11.2026, 10:40' : id === 'NI2007' ? 'heute (aus Fertigmeldung angelegt)' : '25.11.2026, 14:12', statusText: st[0], statusDesign: st[1],
+        tpCount: tps.length, aCount, oCount: tps.length - aCount, vollText: v.vollstaendig ? 'Vollständig' : v.fehlendePflicht.length + ' fehlen', vollDesign: v.vollstaendig ? 'Positive' : 'Negative',
+        vorgText: vorgAns.length ? vorgAns.length + ' unbestätigt' : 'Alle bestätigt', vorgDesign: vorgAns.length ? 'Critical' : 'Positive',
+        fmText: fmS ? (fmS.applied ? fmS.ueb.length + ' Werte übernommen' : 'Abgleich offen') : (hasSample ? 'Nicht abgeglichen' : 'Kein Dokument'), fmDesign: fmS && fmS.applied ? 'Positive' : hasSample ? 'Critical' : 'None',
+        klText: klTps.length ? klTps.length + ' TPs betroffen' : 'Keine', klDesign: klTps.length ? 'Critical' : 'Positive',
+        isCreated: ses.status === 'created', isRejected: ses.status === 'open', reviewComment: ses.reviewComment, hasWarn: warn.length > 0, warnText: 'Noch offen: ' + warn.join(' · ') + '. Trotzdem freigeben?' },
+      tps, tree, areas, tabs, tabSel, tabIs, tabRef: this.tabRef.bind(this), answers, answerCount: answers.length, fm, vorgHints, vorgCount: vorgHints.length, klHints, klCount: klHints.length, hintCount: vorgHints.length + klHints.length,
+      log: s.log[id], chat: s.chat, toast: s.toast, run: run || {}, hasRun: !!run,
+      runSteps: run ? run.steps.map((x, i) => ({ label: x[0], tech: x[1], done: i < run.idx, active: i === run.idx && !run.done, wait: i > run.idx })) : [],
+      dEdit: s.dlg === 'edit', dAdd: s.dlg === 'add', dReject: s.dlg === 'reject', dApprove: s.dlg === 'approve', dDoc: s.dlg === 'doc', docExists: !!s.sessions.NI2007, ed, kandidaten,
+      openDoc: () => this.setState({ dlg: '' }, () => this.setState({ dlg: 'doc' })),
+      runDoc: () => { if (this.state.sessions.NI2007) { this.setState({ dlg: '', sel: 'NI2007', tab: 'tp' }); return; }
+        const D = this.docSample(); this.startRun('Fertigmeldung verarbeiten', [
+          ['PDF-Text extrahieren', 'pdf-parse · digital, kein OCR'],
+          ['Weichenkopf erkennen: NI · Weiche 2007 · EWR', 'Agent · Betriebsstelle, Weichennummer, Grundbauform'],
+          ['Session anlegen', 'createSession(ds100, switchNumber, basicForm, fertigmeldung)'],
+          ['Werte mit Textstelle vorschlagen (' + D.vorschlaege.length + ')', 'Agent · {angabe, wert, textstelle}'],
+          ['Zitat- und Typprüfung', 'uebernehmeDokumentwerte()'],
+          ['TP-Struktur ableiten', 'ableitenTps()']
+        ], () => { const st2 = this.state; const base = { ds100: 'NI', switchNumber: '2007', basicForm: 'EWR', fertigmeldung: D.text, answers: [] };
+          const r = T.uebernehmeDokumentwerte(base, D.vorschlaege); const bisher = {}; D.vorschlaege.forEach((p) => { bisher[p.angabe] = '–'; });
+          const ses2 = { ...base, answers: r.uebernommen, status: 'editing', fm: { ueb: r.uebernommen, abg: r.abgelehnt, bisher, text: D.text, applied: true, vorschlaege: D.vorschlaege } };
+          const v2 = T.vollstaendigkeit(ses2); const n2 = T.ableitenTps(ses2).tps.length;
+          this.setState({ sessions: { ...st2.sessions, NI2007: ses2 }, sel: 'NI2007', tab: 'tp', chat: [], log: { ...st2.log, NI2007: [{ icon: 'upload', title: 'Fertigmeldung hochgeladen, Session angelegt (createSession)', sub: 'Approver · ' + this.now() }, { icon: 'ai', title: r.uebernommen.length + ' Werte übernommen, ' + r.abgelehnt.length + ' abgelehnt', sub: 'uebernehmeDokumentwerte · ' + this.now() }] } });
+          this.bot('Weiche 2007 · NI aus der Fertigmeldung angelegt: ' + r.uebernommen.length + ' Werte mit wörtlicher Textstelle übernommen, ' + r.abgelehnt.length + ' abgelehnt. ' + n2 + ' TPs abgeleitet.' + (v2.vollstaendig ? '' : '\nNoch offen: ' + v2.fehlendePflicht.map((f) => f.frage).join('; ') + ' – bitte unter „Angaben“ ergänzen.'), 'Prüfassistent · createSession + uebernehmeDokumentwerte()');
+          this.flash('Weiche 2007 angelegt · ' + n2 + ' TPs'); }); },
+      rejectText: warn.length ? 'Bitte prüfen: ' + warn.join(', ') + '.' : '',
+      scrollRef: this.ref('scroll'), askRef: this.ref('ask'), edRef: this.ref('ed'), rjRef: this.ref('rj'),
+      chips: [
+        { label: 'Sind alle Pflicht-TPs erfasst?', ask: ask('Sind alle Pflicht-TPs erfasst?', () => this.bot(v.vollstaendig ? 'Ja. Alle Pflichtangaben sind beantwortet, damit sind alle ' + aCount + ' A-TPs (Regeln ohne Bedingung) und die abhängigen O-TPs abgeleitet.' : 'Nein. Es fehlen: ' + v.fehlendePflicht.map((f) => f.frage).join('; '), 'Prüfassistent · pruefeVollstaendigkeit()')) },
+        { label: 'Welche Werte sind Vorgaben?', ask: ask('Welche Werte sind nur Vorgaben?', () => this.bot(vorgAns.length ? vorgAns.map((a) => '• ' + T.eingabe(a.questionId).frage + ' = ' + (a.answer || 'keine')).join('\n') : 'Keine – alle Vorgaben sind bestätigt.', 'Prüfassistent · SessionAnswer.source = agent-default')) },
+        { label: 'Offene Klärungen', ask: ask('Welche TPs hängen an offenen Regelwerk-Klärungen?', () => this.bot(klHints.length ? klHints.map((k) => '• ' + k.tp + ' (Regel ' + k.regel + '): ' + k.text).join('\n') : 'Keine offenen Klärungen für diese Weiche.', 'Prüfassistent · Regelwerk/README §5')) }
+      ],
+      askFree: () => { const el = this.el_ask; const q = el && el.value ? el.value.trim() : ''; if (!q) return; el.value = ''; this.user(q);
+        const hit = tps.find((t) => q.toUpperCase().includes(t.suffix.toUpperCase()) && t.suffix.length > 3);
+        if (hit) this.explain(ses, hit); else if (/fehl|vollst|pflicht/i.test(q)) this.bot(v.vollstaendig ? 'Alle Pflichtangaben sind beantwortet.' : 'Es fehlen: ' + v.fehlendePflicht.map((f) => f.frage).join('; '), 'Prüfassistent · pruefeVollstaendigkeit()');
+        else this.bot('Ich beantworte Fragen zu dieser Weiche aus dem Regelwerk: nenne einen TP-Suffix (z. B. ZUBA-VE-01) oder frage nach Vollständigkeit und Vorgaben.'); },
+      toggleAssist: () => this.setState({ assist: !s.assist }),
+      closeDlg: () => this.setState({ dlg: '', ed: null }),
+      closeRun: () => this.setState({ run: null }),
+      openAdd: () => this.setState({ dlg: '', addSel: null }, () => this.setState({ dlg: 'add' })),
+      openReject: () => this.setState({ dlg: '' }, () => this.setState({ dlg: 'reject' })),
+      openApprove: () => this.setState({ dlg: '' }, () => this.setState({ dlg: 'approve' })),
+      saveEdit: () => { const e = T.eingabe(s.ed); let val = e.typ === 'Einbauorte' ? (s.edMulti || []).join(';') : ['Zahl', 'Text', 'Menge'].includes(e.typ) && this.el_ed && this.el_ed.value !== String(s.edVal) ? this.el_ed.value : s.edVal;
+        val = T.normalisiereWert(e.ID, val) ?? ''; const err = val === '' && e.typ !== 'Einbauorte' ? 'Bitte einen Wert angeben.' : e.typ === 'Einbauorte' && !val ? null : T.pruefeWert(e.ID, val);
+        if (err) return this.setState({ edErr: err });
+        const d = this.setAnswer(id, e.ID, val, 'thomas-edited'); this.setState({ dlg: '', ed: null }); this.addLog(id, 'edit', e.ID + ' = ' + (val || 'keine'));
+        this.flash('Angabe geändert · ' + (d === 0 ? 'TP-Struktur unverändert' : (d > 0 ? '+' : '') + d + ' TPs')); },
+      doAdd: () => { const k = T.optionaleKandidaten(ses).find((x) => x.regel === s.addSel); if (!k) return;
+        const d = this.setAnswer(id, k.angabe, 'Ja', 'thomas-edited'); this.setState({ dlg: '' }); this.addLog(id, 'add', k.bezeichnung + ' hinzugefügt (' + k.angabe + ' = Ja)'); this.flash(k.bezeichnung + ' · +' + d + ' TP'); },
+      doReject: () => { const c = this.el_rj && this.el_rj.value ? this.el_rj.value : 'Bitte prüfen.'; this.setState({ dlg: '', sessions: { ...s.sessions, [id]: { ...ses, status: 'open', reviewComment: c } } }); this.addLog(id, 'undo', 'Zurückgewiesen (reject): ' + c); this.flash('An Instandhalter zurückgegeben'); },
+      runFm: () => this.startRun('Fertigmeldung abgleichen', [
+        ['PDF-Text extrahieren', 'pdf-parse · digital, kein OCR'],
+        ['Werte mit Textstelle vorschlagen', 'Agent · {angabe, wert, textstelle}'],
+        ['Wörtliche Zitatprüfung und Typprüfung', 'uebernehmeDokumentwerte()'],
+        ['Mit den Angaben der Session vergleichen', 'SessionAnswer']
+      ], () => { const st2 = this.state; const x = st2.sessions[id]; const test = { ...x, fertigmeldung: T.golden.fertigmeldungNRB806 }; const r = T.uebernehmeDokumentwerte(test, T.golden.vorschlaegeNRB806);
+        const bisher = {}; T.golden.vorschlaegeNRB806.forEach((p) => { bisher[p.angabe] = this.answerFor(x, p.angabe) ?? '–'; });
+        this.setState({ sessions: { ...st2.sessions, [id]: { ...x, fertigmeldung: test.fertigmeldung, fm: { ueb: r.uebernommen, abg: r.abgelehnt, bisher, text: test.fertigmeldung, applied: false, vorschlaege: T.golden.vorschlaegeNRB806 } } } });
+        this.addLog(id, 'pdf-attachment', 'Fertigmeldung abgeglichen: ' + r.uebernommen.length + ' Vorschläge gültig, ' + r.abgelehnt.length + ' abgelehnt');
+        this.bot('Fertigmeldung gelesen. ' + r.uebernommen.length + ' Werte stehen wörtlich im Dokument und weichen von der Erfassung ab. 1 Vorschlag habe ich abgelehnt, weil die Textstelle nicht wörtlich vorkommt.', 'Prüfassistent · uebernehmeDokumentwerte()'); }),
+      applyFm: () => { const x = s.sessions[id]; const T2 = window.TPW; const prevK = T2.ableitenTps(x).tps.map((t) => t.tpKey); let answers = x.answers.slice();
+        x.fm.ueb.forEach((u) => { const i = answers.findIndex((a) => a.questionId === u.questionId); const row = { ...u, agentProposal: i >= 0 ? answers[i].answer : null }; if (i >= 0) answers[i] = { ...answers[i], ...row }; else answers.push(row); });
+        const next = { ...x, answers, status: 'editing', fm: { ...x.fm, applied: true } }; const d = T2.ableitenTps(next).tps.length - prevK.length;
+        this.setState({ sessions: { ...s.sessions, [id]: next }, prevKeys: { ...s.prevKeys, [id]: prevK } }); this.addLog(id, 'accept', x.fm.ueb.length + ' Dokumentwerte übernommen, +' + d + ' TPs');
+        this.flash(x.fm.ueb.length + ' Werte übernommen · +' + d + ' TPs (jetzt ' + (prevK.length + d) + ')'); },
+      runApprove: () => this.startRun('Freigabe ' + this.title(ses), [
+        ['TP-Struktur validieren', 'validiere(tps)'],
+        ['Status prüfen (submitted | editing)', 'ApproveService.approve'],
+        ['TPs per Bulk anlegen (' + tps.length + ')', 'bulkCreateFunctionalLocations · Mock-Port (FL_MOCK=true)'],
+        ['Status setzen: created', 'WizardSession.creationResult']
+      ], () => { const st2 = this.state; this.setState({ sessions: { ...st2.sessions, [id]: { ...st2.sessions[id], status: 'created', creationResult: JSON.stringify({ created: tps.length, failed: 0 }) } } });
+        this.addLog(id, 'sys-enter-2', 'Freigegeben · ' + tps.length + ' TPs angelegt (Mock)'); this.flash(tps.length + ' technische Plätze angelegt (Mock-Port)'); })
+    };
+  }
+}
+</script>
+</body>
+</html>

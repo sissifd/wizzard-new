@@ -1,0 +1,459 @@
+{
+  "_hinweis": "Demo-Sessions des Prototyps. NI2006 = Golden NI_W2006 (25 TPs). NRB806 = Golden NRB_W806 mit drei bewusst abweichenden Angaben (99 TPs, nach Fertigmeldungs-Abgleich 110). Für Seeds/Tests/Storybook.",
+  "NI2006": {
+    "ds100": "NI",
+    "switchNumber": "2006",
+    "basicForm": "EWR",
+    "answers": [
+      {
+        "questionId": "radius",
+        "answer": "190",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "rueckbaustatus",
+        "answer": "0",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "stw_bauform",
+        "answer": "SETEDBRU",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "zgv_ve",
+        "answer": "1",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "zgv_vsfa",
+        "answer": "Nein",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "zgv_fwip",
+        "answer": "Nein",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "zgv_rhs",
+        "answer": "Nein",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "zgv_ri",
+        "answer": "Nein",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "zgv_zp",
+        "answer": "0",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "zgv_zpr",
+        "answer": "0",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "zgv_zr",
+        "answer": "3",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "zgv_hv",
+        "answer": "0",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "zgv_dv",
+        "answer": "0",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "hz_bauart",
+        "answer": "0",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "antrieb_art",
+        "answer": "elektromechanisch",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "zgv_wa",
+        "answer": "1",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "zgv_prss",
+        "answer": "Nein",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "wsig",
+        "answer": "1",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "wsig_lp",
+        "answer": "0",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "siwes",
+        "answer": "Nein",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "wue",
+        "answer": "Nein",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "gleis_orte",
+        "answer": "",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "pr_orte",
+        "answer": "",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "pr_sh0",
+        "answer": "",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "pr_sh2",
+        "answer": "",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "hav_orte",
+        "answer": "",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "iso_orte",
+        "answer": "",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "heizung",
+        "answer": "EEH",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      }
+    ],
+    "status": "submitted",
+    "submittedAt": "2026-11-25T13:12:00Z",
+    "createdBy": "Instandhalter (Demo)"
+  },
+  "NRB806": {
+    "ds100": "NRB",
+    "switchNumber": "806",
+    "basicForm": "EWR",
+    "answers": [
+      {
+        "questionId": "radius",
+        "answer": "7000",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "rueckbaustatus",
+        "answer": "0",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "stw_bauform",
+        "answer": "SELSL60N",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "zgv_ve",
+        "answer": "8",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "zgv_vsfa",
+        "answer": "Ja",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "zgv_fwip",
+        "answer": "Nein",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "zgv_rhs",
+        "answer": "Nein",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "zgv_ri",
+        "answer": "Nein",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "zgv_zp",
+        "answer": "7",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "zgv_zp_vsfa",
+        "answer": "Ja",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "zgv_zpr",
+        "answer": "0",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "zgv_zr",
+        "answer": "11",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "zgv_hv",
+        "answer": "0",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "zgv_dv",
+        "answer": "0",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "hz_bauart",
+        "answer": "2",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "hz_nh",
+        "answer": "0",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "hz_ve",
+        "answer": "3",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "hz_vsfa",
+        "answer": "Ja",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "hz_zr",
+        "answer": "3",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "hz_hv",
+        "answer": "0",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "rsa",
+        "answer": "2",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "antrieb_art",
+        "answer": "elektromechanisch",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "zgv_wa",
+        "answer": "2",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "zgv_prss",
+        "answer": "Nein",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "hz_wa",
+        "answer": "1",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "wsig",
+        "answer": "1",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "wsig_lp",
+        "answer": "0",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "siwes",
+        "answer": "Nein",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "wue",
+        "answer": "Ja",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      },
+      {
+        "questionId": "gleis_orte",
+        "answer": "",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "pr_orte",
+        "answer": "",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "pr_sh0",
+        "answer": "",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "pr_sh2",
+        "answer": "",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "hav_orte",
+        "answer": "",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "iso_orte",
+        "answer": "",
+        "source": "agent-default",
+        "herkunft": "Vorgabe"
+      },
+      {
+        "questionId": "heizung",
+        "answer": "EEH",
+        "source": "human-confirmed",
+        "herkunft": "Manuell"
+      }
+    ],
+    "fertigmeldung": null,
+    "status": "submitted",
+    "submittedAt": "2026-11-25T09:40:00Z"
+  },
+  "vorschlaegeNRB806": [
+    {
+      "angabe": "zgv_prss",
+      "wert": "Ja",
+      "textstelle": "Abschließbarer Prüferschieber: vorhanden"
+    },
+    {
+      "angabe": "wsig_lp",
+      "wert": "1",
+      "textstelle": "Lichtpunkte je Weichensignal: 1"
+    },
+    {
+      "angabe": "iso_orte",
+      "wert": "ZUBA-ZGV-L;ZUBA-ZGV-R;ZSBA-BSRLL;ZSBA-ZGHZL;ZSBA-BSRLR;ZSBA-ZGHZR;HZ-ABRLL--;HZ-ABRLR--",
+      "textstelle": "Isolierstöße an Zungenvorrichtung links und rechts, Zwischenschiene links und rechts (Bs-Rl und Zg-Hz), Radlenker links und rechts"
+    },
+    {
+      "angabe": "rsa",
+      "wert": "1",
+      "textstelle": "ein Radsensor je Radlenker"
+    }
+  ],
+  "klaerungen": [
+    {
+      "muster": "HZ-ABRSA-#",
+      "regel": 67,
+      "nr": 1,
+      "text": "Radsensoren: Beispiel NRB_W806 hat „Anzahl 2“, aber nur einen TP HZ-ABRSA-1. Ein TP je Sensor oder einer für alle?",
+      "suffix": "HZ-ABRSA-2"
+    },
+    {
+      "muster": "HZ-ABVE--#VSFA",
+      "regel": 56,
+      "nr": 2,
+      "text": "Hz-Verschlussfachabdeckung: im Beispiel nur an Ebene 1 und 2, nicht an 3. Fehler im Beispiel oder Frage je Ebene?",
+      "suffix": "HZ-ABVE--3VSFA"
+    },
+    {
+      "muster": "ZUBA-WA-##UEG-",
+      "regel": 41,
+      "nr": 3,
+      "text": "Übertragungsgestänge je Antrieb: Kundenliste sieht es je Antrieb vor, Beispiel nur am ersten. Gilt die Kundenliste?",
+      "suffix": "ZUBA-WA-02UEG-"
+    },
+    {
+      "muster": "ZUBA-WA-##PRSS",
+      "regel": 42,
+      "nr": 3,
+      "text": "Prüferschieber je Antrieb: Kundenliste sieht ihn je Antrieb vor, Beispiel nur am ersten. Gilt die Kundenliste?",
+      "suffix": "ZUBA-WA-02PRSS"
+    }
+  ]
+}

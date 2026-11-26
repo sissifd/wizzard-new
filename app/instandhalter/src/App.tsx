@@ -1,4 +1,4 @@
-import { lazy, Suspense, useReducer, useState } from 'react';
+import { lazy, Suspense, useReducer, useState, useCallback } from 'react';
 import { Toast } from '@ui5/webcomponents-react';
 import Shell from './components/Shell';
 import SubheaderBar from './components/SubheaderBar';
@@ -7,9 +7,11 @@ import TpPanel from './components/TpPanel';
 import { SubmitDialog } from './components/SubmitDialog';
 import MySwitchesPanel from './components/MySwitchesPanel';
 import { initialState, appReducer } from './state';
+import type { AppAction } from './state';
 import { WizardApi } from '@tpw/shared/src/api/client';
 import { BackendError } from '@tpw/shared/src/api/errors';
 import { t } from '@tpw/shared/src/i18n/index';
+import { A2aClient } from './api/a2aClient';
 import './App.css';
 
 const GalleryLazy =
@@ -19,6 +21,11 @@ const GalleryLazy =
 
 export default function App() {
   const [state, dispatch] = useReducer(appReducer, undefined, initialState);
+  // Wrap dispatch to reset A2A context on RESET
+  const wrappedDispatch = useCallback((action: AppAction) => {
+    if (action.type === 'RESET') A2aClient.reset();
+    dispatch(action);
+  }, []);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [toastOpen, setToastOpen] = useState(false);
@@ -69,7 +76,7 @@ export default function App() {
         onMySwitchesClick={() => setPanelOpen((o) => !o)}
       />
       <div className="main-columns">
-        <ChatPanel state={state} dispatch={dispatch} />
+        <ChatPanel state={state} dispatch={wrappedDispatch} />
         <TpPanel
           tps={state.tps}
           session={state.session}

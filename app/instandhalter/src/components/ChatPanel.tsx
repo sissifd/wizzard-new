@@ -15,6 +15,7 @@ import AnswerBar from './AnswerBar';
 import ChatInput from './ChatInput';
 import '@ui5/webcomponents-icons/dist/ai.js';
 import '@ui5/webcomponents-icons/dist/lead.js';
+import '@ui5/webcomponents-icons/dist/refresh.js';
 
 const DemoPlayer =
   import.meta.env.VITE_FEATURE_DEMO_GOLDEN === '1'
@@ -280,11 +281,25 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
           );
         })}
         {a2aSending && <ChatBubble kind="bot">{t('instandhalter.a2aThinking')}</ChatBubble>}
-        {question !== null && <QuestionCard question={question} />}
+        {phase === 'interview' && question !== null && <QuestionCard question={question} />}
       </div>
       {phase === 'new' && <StartForm dispatch={dispatch} />}
       {phase === 'interview' && question !== null && (
         <AnswerBar question={question} onSubmit={handleSubmit} />
+      )}
+      {phase === 'submitted' && (
+        <div style={{ padding: '12px 16px', borderTop: '1px solid var(--sapList_BorderColor)' }}>
+          <Button
+            design={ButtonDesign.Emphasized}
+            icon="refresh"
+            accessibleName="Neue Weiche erfassen"
+            tooltip="Neue Weiche erfassen"
+            onClick={() => dispatch({ type: 'RESET' })}
+            style={{ width: '100%' }}
+          >
+            Neue Weiche erfassen
+          </Button>
+        </div>
       )}
       {phase === 'interview' && (
         <div style={{ display: 'flex', gap: '8px', padding: '8px 16px 0', flexWrap: 'wrap' }}>

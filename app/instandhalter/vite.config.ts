@@ -8,10 +8,10 @@ const backendProxy = {
   headers: { Authorization: authHeader },
 };
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [react()],
   // In production (HTML5 Repository), assets are served under /tp.wizard.instandhalter/
-  base: process.env.NODE_ENV === 'production' ? '/tp.wizard.instandhalter/' : '/',
+  base: mode === 'production' ? '/tp.wizard.instandhalter/' : '/',
   server: { proxy: { '/wizard': backendProxy, '/a2a': backendProxy } },
   preview: { proxy: { '/wizard': backendProxy, '/a2a': backendProxy } },
-});
+}));

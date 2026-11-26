@@ -40,6 +40,7 @@ export type AppAction =
       };
     }
   | { type: 'SUBMITTED' }
+  | { type: 'RESET' }
   | { type: 'ADD_MSG'; payload: ChatMsg };
 
 export function initialState(): AppState {
@@ -96,8 +97,12 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       const session = state.session
         ? { ...state.session, status: 'submitted' }
         : state.session;
-      return { ...state, phase: 'submitted', session };
+      // Clear question and openFields so QuestionCard and AnswerBar disappear
+      return { ...state, phase: 'submitted', session, question: null, openFields: [], prevTpKeys: new Set() };
     }
+    case 'RESET':
+      // Full reset — back to new session state
+      return initialState();
     case 'ADD_MSG':
       return { ...state, messages: [...state.messages, action.payload] };
     default:

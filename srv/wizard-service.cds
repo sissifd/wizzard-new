@@ -1,6 +1,6 @@
 using { tp.wizard as wizard } from '../db/schema';
 
-@(requires: ['Instandhalter', 'Approver'])
+@(requires: 'authenticated-user')
 service WizardService @(path: '/wizard') {
 
   // Read-only reference data (Regelwerk-Katalog)
@@ -8,25 +8,16 @@ service WizardService @(path: '/wizard') {
   @readonly entity Regeln       as projection on wizard.Regeln;
   @readonly entity ForlaPlaetze as projection on wizard.ForlaPlaetze;
 
-  // Sessions — read-only via OData; writes happen only through the explicit actions.
+  // Sessions — scoped to the requesting user's own sessions (createdBy = JWT subject)
   @readonly
-  @(restrict: [{ grant: 'READ', to: 'Instandhalter', where: 'createdBy = $user' }])
+  @(restrict: [{ grant: 'READ', to: 'authenticated-user', where: 'createdBy = $user' }])
   entity Sessions as projection on wizard.WizardSession;
 
-  @readonly
-  @(restrict: [
-    { grant: 'READ', to: 'Instandhalter', where: 'session.createdBy = $user' },
-    { grant: 'READ', to: 'Approver' }
-  ])
-  entity SessionAnswers as projection on wizard.SessionAnswer;
+  // SessionAnswers and DerivedTPs — readable by all authenticated users (no role filter)
+  @readonly entity SessionAnswers as projection on wizard.SessionAnswer;
 
   // DerivedTPs — read-only snapshot of the TP structure
-  @readonly
-  @(restrict: [
-    { grant: 'READ', to: 'Instandhalter', where: 'session.createdBy = $user' },
-    { grant: 'READ', to: 'Approver' }
-  ])
-  entity DerivedTPs as projection on wizard.DerivedTP;
+  @readonly entity DerivedTPs as projection on wizard.DerivedTP;
 
   // ── Anlage-Flow: create, answer, preview, submit ───────────────────────────
 

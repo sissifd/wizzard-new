@@ -46,7 +46,6 @@ const kpiGrid: React.CSSProperties = {
   gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
   gap: '16px 24px',
   alignItems: 'start',
-  padding: '0 16px 16px',
 };
 
 const kpiItem: React.CSSProperties = {
@@ -129,7 +128,6 @@ export default function DetailHeader({
         <DynamicPageTitle
           heading={<Title level={TitleLevel.H3}>{title}</Title>}
           snappedHeading={<Title level={TitleLevel.H4}>{title}</Title>}
-          subheading={<Text>{subheading}</Text>}
           actionsBar={
             <SubheaderActions
               status={session.status}
@@ -143,6 +141,9 @@ export default function DetailHeader({
       }
       headerArea={
         <DynamicPageHeader>
+          <Text style={{ display: 'block', marginBottom: '16px', color: 'var(--sapContent_LabelColor)' }}>
+            {subheading}
+          </Text>
           <div style={kpiGrid}>
             <div style={kpiItem}>
               <Label>{t('approver.kpiStatus')}</Label>

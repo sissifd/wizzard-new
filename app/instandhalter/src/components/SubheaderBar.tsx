@@ -14,6 +14,7 @@ interface SubheaderBarProps {
   session: SessionRow | null;
   submittable?: boolean;
   onSubmitClick?: () => void;
+  onMySwitchesClick?: () => void;
 }
 
 function phaseToStatus(phase: Phase): UIStatus {
@@ -34,6 +35,7 @@ export default function SubheaderBar({
   session,
   submittable = false,
   onSubmitClick,
+  onMySwitchesClick,
 }: SubheaderBarProps) {
   const title =
     session !== null
@@ -58,6 +60,7 @@ export default function SubheaderBar({
             icon="inbox"
             accessibleName={t('instandhalter.mySwitches')}
             tooltip={t('instandhalter.mySwitches')}
+            onClick={onMySwitchesClick}
           >
             {t('instandhalter.mySwitches')}
           </Button>

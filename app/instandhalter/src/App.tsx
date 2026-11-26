@@ -5,6 +5,7 @@ import SubheaderBar from './components/SubheaderBar';
 import ChatPanel from './components/ChatPanel';
 import TpPanel from './components/TpPanel';
 import { SubmitDialog } from './components/SubmitDialog';
+import MySwitchesPanel from './components/MySwitchesPanel';
 import { initialState, appReducer } from './state';
 import { WizardApi } from '@tpw/shared/src/api/client';
 import { BackendError } from '@tpw/shared/src/api/errors';
@@ -22,6 +23,7 @@ export default function App() {
   const [submitting, setSubmitting] = useState(false);
   const [toastOpen, setToastOpen] = useState(false);
   const [toastText, setToastText] = useState('');
+  const [panelOpen, setPanelOpen] = useState(false);
 
   if (GalleryLazy && window.location.pathname === '/_gallery') {
     return (
@@ -63,6 +65,7 @@ export default function App() {
         session={state.session}
         submittable={submittable}
         onSubmitClick={handleSubmitClick}
+        onMySwitchesClick={() => setPanelOpen((o) => !o)}
       />
       <div className="main-columns">
         <ChatPanel state={state} dispatch={dispatch} />
@@ -84,6 +87,7 @@ export default function App() {
           onCancel={() => setDialogOpen(false)}
         />
       )}
+      {panelOpen && <MySwitchesPanel onClose={() => setPanelOpen(false)} />}
       <Toast
         open={toastOpen}
         placement="BottomCenter"

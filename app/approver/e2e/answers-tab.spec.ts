@@ -31,13 +31,13 @@ test.describe('Angaben tab', () => {
     await page.getByRole('listitem', { name: /Weiche 807/ }).first().click();
     await expect(page.getByText('Abgeleitete TPs')).toBeVisible({ timeout: 10_000 });
     await page.getByRole('tab', { name: /Angaben/ }).click();
-    // Wait for answers to load — Grunddaten area always present (rueckbaustatus has vorgabe)
-    await expect(page.getByText('Grunddaten').first()).toBeVisible({ timeout: 10_000 });
+    // Wait for answers to load — Grunddaten group header (ui5-li-group-header) always present
+    await expect(page.locator('ui5-li-group-header').filter({ hasText: 'Grunddaten' }).first()).toBeVisible({ timeout: 10_000 });
   });
 
   test('answers tab shows grouped answers with herkunft tags', async ({ page }) => {
     // Area group "Grunddaten" visible (rueckbaustatus has vorgabe, so it always appears)
-    await expect(page.getByText('Grunddaten').first()).toBeVisible();
+    await expect(page.locator('ui5-li-group-header').filter({ hasText: 'Grunddaten' }).first()).toBeVisible();
     // Question text from Grunddaten group is visible
     await expect(page.getByText('Rückbaustatus').first()).toBeVisible();
   });

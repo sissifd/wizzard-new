@@ -45,9 +45,9 @@ test.describe('session list', () => {
     await expect(page.getByText('Status').first()).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText('Abgeleitete TPs')).toBeVisible();
     await expect(page.getByText('Pflichtangaben')).toBeVisible();
-    await expect(page.getByText('Gesetzte Vorgaben')).toBeVisible();
+    await expect(page.getByText('Gesetzte Vorgaben', { exact: true })).toBeVisible();
     await expect(page.getByText('Fertigmeldung').first()).toBeVisible();
-    await expect(page.getByText(/Regelwerk/)).toBeVisible();
+    await expect(page.getByText('Regelwerk-Klärungen', { exact: true })).toBeVisible();
     // Approve button visible for submitted session
     await expect(page.getByRole('button', { name: 'Freigeben' })).toBeVisible();
   });

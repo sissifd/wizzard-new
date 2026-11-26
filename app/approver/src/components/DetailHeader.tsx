@@ -20,6 +20,7 @@ import { formatDate, type Action } from '../state';
 import SubheaderActions from './SubheaderActions';
 import TpTab from './tabs/TpTab';
 import AnswersTab from './tabs/AnswersTab';
+import HinweiseTab from './tabs/HinweiseTab';
 
 interface DetailHeaderProps {
   session: SessionRow;
@@ -197,7 +198,13 @@ export default function DetailHeader({
           />
         </Tab>
         <Tab text={t('approver.tabDocument')} />
-        <Tab text={t('approver.tabHints')} />
+        <Tab text={t('approver.tabHints')}>
+          <HinweiseTab
+            answers={answers}
+            sessionId={session.sessionId}
+            dispatch={dispatch}
+          />
+        </Tab>
         <Tab text={t('approver.tabLog')} />
       </TabContainer>
     </DynamicPage>

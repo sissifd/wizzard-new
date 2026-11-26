@@ -212,6 +212,18 @@
     "stepBulkCreate": "TPs per Bulk anlegen ({count})",
     "stepBulkCreateTech": "bulkCreateFunctionalLocations · Mock-Port",
     "stepSetStatus": "Status setzen: created",
-    "stepSetStatusTech": "ApproveService.approve()"
+    "stepSetStatusTech": "ApproveService.approve()",
+    "verlaufAngelegt": "Session angelegt",
+    "verlaufSubmitted": "Eingereicht",
+    "verlaufApproved": "Freigegeben",
+    "greetingComplete": "{title}: {count} TPs abgeleitet. Alle Pflichtangaben sind beantwortet.",
+    "greetingIncomplete": "{title}: {count} TPs abgeleitet. {missing} Pflichtangaben fehlen.",
+    "greetingDefaults": " {count} Werte aus Vorgaben — bitte bestätigen.",
+    "freetextStub": "Freitext-Fragen sind im zweiten Inkrement verfügbar.",
+    "chipMandatoryComplete": "Vollständig: Ja. Alle Pflichtangaben sind beantwortet.",
+    "chipMandatoryIncomplete": "Vollständig: Nein. {count} Pflichtangaben fehlen: {list}",
+    "chipDefaultsNone": "Keine Vorgaben gesetzt.",
+    "chipDefaultsList": "Vorgaben:\n{list}",
+    "chipClarificationsNone": "Keine offenen Klärungen."
   }
 }

@@ -23,6 +23,7 @@ import SubheaderActions from './SubheaderActions';
 import TpTab from './tabs/TpTab';
 import AnswersTab from './tabs/AnswersTab';
 import HinweiseTab from './tabs/HinweiseTab';
+import VerlaufTab from './tabs/VerlaufTab';
 
 interface DetailHeaderProps {
   session: SessionRow;
@@ -231,7 +232,9 @@ export default function DetailHeader({
             dispatch={dispatch}
           />
         </Tab>
-        <Tab text={t('approver.tabLog')} />
+        <Tab text={t('approver.tabLog')}>
+          <VerlaufTab session={session} />
+        </Tab>
       </TabContainer>
     </DynamicPage>
   );

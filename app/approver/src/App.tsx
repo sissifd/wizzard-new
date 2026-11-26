@@ -68,7 +68,14 @@ export default function App() {
   ) : null;
 
   const endColumn = state.assistantOpen ? (
-    <AssistantPanel dispatch={dispatch} />
+    <AssistantPanel
+      selected={state.selected}
+      answers={state.answers}
+      vollstaendigkeit={state.vollstaendigkeit}
+      assistantMessages={state.assistantMessages}
+      explainPending={state.explainPending}
+      dispatch={dispatch}
+    />
   ) : null;
 
   const unbestaetigt = state.answers.filter((a) => a.source === 'agent-default').length;

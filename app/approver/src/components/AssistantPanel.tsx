@@ -1,12 +1,25 @@
-import { Avatar, Bar, Button, Title } from '@ui5/webcomponents-react';
+import { useEffect, useRef, useState } from 'react';
+import { Avatar, Bar, Button, Input, Title } from '@ui5/webcomponents-react';
 import BarDesign from '@ui5/webcomponents/dist/types/BarDesign.js';
+import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 import TitleLevel from '@ui5/webcomponents/dist/types/TitleLevel.js';
 import { t } from '@tpw/shared/src/i18n/index';
+import { ApproveApi } from '@tpw/shared/src/api/approve-client';
+import { WizardApi } from '@tpw/shared/src/api/client';
+import { ChatBubble } from '@tpw/shared/src/ui/ChatBubble';
+import { rootKey } from '@tpw/shared/src/domain/tp';
+import type { SessionRow, SessionAnswer, Vollstaendigkeit } from '@tpw/shared/src/api/types';
+import type { Action, ChatMsg, ExplainPending } from '../state';
 import '@ui5/webcomponents-icons/dist/ai.js';
 import '@ui5/webcomponents-icons/dist/decline.js';
-import type { Action } from '../state';
+import '@ui5/webcomponents-icons/dist/paper-plane.js';
 
 interface AssistantPanelProps {
+  selected: SessionRow | null;
+  answers: SessionAnswer[];
+  vollstaendigkeit: Vollstaendigkeit | null;
+  assistantMessages: ChatMsg[];
+  explainPending: ExplainPending | null;
   dispatch: React.Dispatch<Action>;
   /** Forwarded from FlexibleColumnLayout slot prop */
   slot?: string;
@@ -17,9 +30,198 @@ const panelStyle: React.CSSProperties = {
   flexDirection: 'column',
   height: '100%',
   background: 'var(--sapBackgroundColor)',
+  overflow: 'hidden',
 };
 
-export default function AssistantPanel({ dispatch, slot }: AssistantPanelProps) {
+const msgAreaStyle: React.CSSProperties = {
+  flex: 1,
+  overflowY: 'auto',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+  padding: '12px 12px 8px',
+};
+
+const sourceStyle: React.CSSProperties = {
+  fontSize: '11px',
+  color: 'var(--sapContent_LabelColor)',
+  marginTop: '2px',
+  paddingLeft: '4px',
+};
+
+const chipsStyle: React.CSSProperties = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '6px',
+  padding: '8px 12px',
+  borderTop: '1px solid var(--sapList_BorderColor)',
+};
+
+const inputRowStyle: React.CSSProperties = {
+  display: 'flex',
+  gap: '8px',
+  padding: '8px 12px 12px',
+  alignItems: 'center',
+};
+
+function pushMsg(dispatch: React.Dispatch<Action>, msg: ChatMsg) {
+  dispatch({ type: 'ADD_ASSISTANT_MSG', msg });
+}
+
+function buildGreeting(session: SessionRow, tpCount: number, v: Vollstaendigkeit | null, defaultsCount: number): string {
+  const title = rootKey(session.ds100, session.switchNumber);
+  const missing = v?.fehlendePflicht.length ?? 0;
+
+  let text = missing === 0
+    ? t('approver.greetingComplete', { title, count: tpCount })
+    : t('approver.greetingIncomplete', { title, count: tpCount, missing });
+
+  if (defaultsCount > 0) {
+    text += t('approver.greetingDefaults', { count: defaultsCount });
+  }
+
+  return text;
+}
+
+export default function AssistantPanel({
+  selected,
+  answers,
+  vollstaendigkeit,
+  assistantMessages,
+  explainPending,
+  dispatch,
+  slot,
+}: AssistantPanelProps) {
+  const [inputValue, setInputValue] = useState('');
+  const msgEndRef = useRef<HTMLDivElement>(null);
+  const greetedSessionRef = useRef<string | null>(null);
+
+  // Greeting on session select (run when selected changes and hasn't been greeted yet)
+  useEffect(() => {
+    if (!selected) return;
+    if (greetedSessionRef.current === selected.sessionId) return;
+    greetedSessionRef.current = selected.sessionId;
+
+    const tpCount = selected.derivedTPCount;
+    const defaultsCount = answers.filter((a) => a.source === 'agent-default').length;
+    const greeting = buildGreeting(selected, tpCount, vollstaendigkeit, defaultsCount);
+
+    pushMsg(dispatch, {
+      kind: 'bot',
+      text: greeting,
+      source: `${t('approver.assistant')} · vollstaendigkeit() + ableitenTps()`,
+    });
+  }, [selected?.sessionId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Handle EXPLAIN_TP via explainPending
+  useEffect(() => {
+    if (!explainPending) return;
+
+    const { tpKey, sessionId } = explainPending;
+
+    WizardApi.erklaereTP(sessionId, tpKey)
+      .then((result) => {
+        const suffix = tpKey.split('-').slice(-1)[0] ?? tpKey;
+        const text = [
+          `${suffix} · ${result.ergebnis}`,
+          `Regel ${result.regel}: ${result.bedingungen}`,
+          `Klärung: ${result.klaerung ?? 'keine'}`,
+        ].join('\n');
+
+        pushMsg(dispatch, {
+          kind: 'bot',
+          text,
+          source: `${t('approver.assistant')} · erklaere() aus Regeltabelle`,
+        });
+      })
+      .catch(() => {
+        pushMsg(dispatch, {
+          kind: 'bot',
+          text: `Erklärung für ${tpKey} nicht verfügbar.`,
+          source: `${t('approver.assistant')} · erklaere()`,
+        });
+      })
+      .finally(() => {
+        dispatch({ type: 'EXPLAIN_DONE' });
+      });
+  }, [explainPending]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Auto-scroll to bottom when messages change
+  useEffect(() => {
+    msgEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [assistantMessages]);
+
+  const handleChipMandatory = () => {
+    if (!selected) return;
+    pushMsg(dispatch, { kind: 'user', text: t('approver.chipMandatory') });
+
+    ApproveApi.pruefeVollstaendigkeit(selected.sessionId)
+      .then((v) => {
+        const fehlende = v.fehlendePflicht;
+        const text = fehlende.length === 0
+          ? t('approver.chipMandatoryComplete')
+          : t('approver.chipMandatoryIncomplete', {
+              count: fehlende.length,
+              list: fehlende.map((f) => f.frage).join(', '),
+            });
+
+        pushMsg(dispatch, {
+          kind: 'bot',
+          text,
+          source: `${t('approver.assistant')} · pruefeVollstaendigkeit()`,
+        });
+      })
+      .catch(() => {
+        pushMsg(dispatch, {
+          kind: 'bot',
+          text: 'Vollständigkeit konnte nicht geprüft werden.',
+          source: `${t('approver.assistant')} · pruefeVollstaendigkeit()`,
+        });
+      });
+  };
+
+  const handleChipDefaults = () => {
+    pushMsg(dispatch, { kind: 'user', text: t('approver.chipDefaults') });
+
+    const defaults = answers.filter((a) => a.source === 'agent-default');
+    if (defaults.length === 0) {
+      pushMsg(dispatch, {
+        kind: 'bot',
+        text: t('approver.chipDefaultsNone'),
+        source: 'SessionAnswer.source = agent-default',
+      });
+    } else {
+      const list = defaults.map((a) => `• ${a.questionText}: ${a.answer}`).join('\n');
+      pushMsg(dispatch, {
+        kind: 'bot',
+        text: t('approver.chipDefaultsList', { list }),
+        source: 'SessionAnswer.source = agent-default',
+      });
+    }
+  };
+
+  const handleChipClarifications = () => {
+    pushMsg(dispatch, { kind: 'user', text: t('approver.chipClarifications') });
+    // Increment 1: no klaerung data stored — always empty
+    pushMsg(dispatch, {
+      kind: 'bot',
+      text: t('approver.chipClarificationsNone'),
+      source: 'Regelwerk/README §5',
+    });
+  };
+
+  const handleSend = () => {
+    const trimmed = inputValue.trim();
+    if (!trimmed) return;
+    setInputValue('');
+    pushMsg(dispatch, { kind: 'user', text: trimmed });
+    pushMsg(dispatch, {
+      kind: 'bot',
+      text: t('approver.freetextStub'),
+      source: `${t('approver.assistant')}`,
+    });
+  };
+
   return (
     <div style={panelStyle} slot={slot}>
       <Bar
@@ -27,7 +229,8 @@ export default function AssistantPanel({ dispatch, slot }: AssistantPanelProps) 
         endContent={
           <Button
             icon="decline"
-            design="Transparent"
+            design={ButtonDesign.Transparent}
+            accessibleName={t('common.close')}
             tooltip={t('common.close')}
             onClick={() => dispatch({ type: 'TOGGLE_ASSISTANT' })}
           />
@@ -38,7 +241,49 @@ export default function AssistantPanel({ dispatch, slot }: AssistantPanelProps) 
           <Title level={TitleLevel.H5}>{t('approver.assistant')}</Title>
         </div>
       </Bar>
-      {/* Task 8: full assistant chat panel */}
+
+      <div style={msgAreaStyle}>
+        {assistantMessages.map((msg, i) => (
+          <div key={i}>
+            <ChatBubble kind={msg.kind}>{msg.text}</ChatBubble>
+            {msg.kind === 'bot' && msg.source && (
+              <div style={sourceStyle}>{msg.source}</div>
+            )}
+          </div>
+        ))}
+        <div ref={msgEndRef} />
+      </div>
+
+      <div style={chipsStyle}>
+        <Button design={ButtonDesign.Default} onClick={handleChipMandatory}>
+          {t('approver.chipMandatory')}
+        </Button>
+        <Button design={ButtonDesign.Default} onClick={handleChipDefaults}>
+          {t('approver.chipDefaults')}
+        </Button>
+        <Button design={ButtonDesign.Default} onClick={handleChipClarifications}>
+          {t('approver.chipClarifications')}
+        </Button>
+      </div>
+
+      <div style={inputRowStyle}>
+        <Input
+          style={{ flex: 1 }}
+          placeholder={t('approver.askPlaceholder')}
+          value={inputValue}
+          onInput={(e) => setInputValue(e.target.value)}
+          onKeyDown={(e) => {
+            if ((e as unknown as KeyboardEvent).key === 'Enter') handleSend();
+          }}
+        />
+        <Button
+          icon="paper-plane"
+          design={ButtonDesign.Emphasized}
+          accessibleName={t('common.send')}
+          tooltip={t('common.send')}
+          onClick={handleSend}
+        />
+      </div>
     </div>
   );
 }

@@ -3,6 +3,12 @@ import type { SessionRow, TP, SessionAnswer, Vollstaendigkeit } from '@tpw/share
 export interface ChatMsg {
   kind: 'bot' | 'user';
   text: string;
+  source?: string;
+}
+
+export interface ExplainPending {
+  tpKey: string;
+  sessionId: string;
 }
 
 export interface AppState {
@@ -14,6 +20,7 @@ export interface AppState {
   vollstaendigkeit: Vollstaendigkeit | null;
   assistantOpen: boolean;
   assistantMessages: ChatMsg[];
+  explainPending: ExplainPending | null;
 }
 
 export type Action =
@@ -21,9 +28,10 @@ export type Action =
   | { type: 'SELECT_SESSION'; session: SessionRow; tps: TP[]; answers: SessionAnswer[]; vollstaendigkeit: Vollstaendigkeit }
   | { type: 'TOGGLE_ASSISTANT' }
   | { type: 'ADD_ASSISTANT_MSG'; msg: ChatMsg }
+  | { type: 'EXPLAIN_TP'; tpKey: string; sessionId: string }
+  | { type: 'EXPLAIN_DONE' }
   | { type: 'TPS_UPDATED'; tps: TP[] }
   | { type: 'ANSWERS_UPDATED'; tps: TP[]; answers: SessionAnswer[] }
-  | { type: 'EXPLAIN_TP'; tpKey: string; sessionId: string }
   | { type: 'SESSION_APPROVED'; sessionId: string }
   | { type: 'SESSION_REJECTED'; sessionId: string; reviewComment: string };
 
@@ -37,6 +45,7 @@ export function initialState(): AppState {
     vollstaendigkeit: null,
     assistantOpen: false,
     assistantMessages: [],
+    explainPending: null,
   };
 }
 
@@ -64,6 +73,16 @@ export function appReducer(state: AppState, action: Action): AppState {
         assistantMessages: [...state.assistantMessages, action.msg],
       };
 
+    case 'EXPLAIN_TP':
+      return {
+        ...state,
+        assistantOpen: true,
+        explainPending: { tpKey: action.tpKey, sessionId: action.sessionId },
+      };
+
+    case 'EXPLAIN_DONE':
+      return { ...state, explainPending: null };
+
     case 'TPS_UPDATED':
       return { ...state, tps: action.tps };
 
@@ -74,10 +93,6 @@ export function appReducer(state: AppState, action: Action): AppState {
         tps: action.tps,
         answers: action.answers,
       };
-
-    case 'EXPLAIN_TP':
-      // Task 8 will call erklaereTP; for now open the assistant panel as a stub
-      return { ...state, assistantOpen: true };
 
     case 'SESSION_APPROVED': {
       const updated = state.sessions.filter((s) => s.sessionId !== action.sessionId);

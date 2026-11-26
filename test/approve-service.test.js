@@ -1,9 +1,12 @@
 'use strict';
 
-jest.unstable_mockModule('@sap-ai-sdk/orchestration', async () => ({
+// Mock @sap-ai-sdk/langchain (used by askAssistant handler)
+jest.unstable_mockModule('@sap-ai-sdk/langchain', async () => ({
   OrchestrationClient: jest.fn().mockImplementation(() => ({
-    chatCompletion: jest.fn().mockResolvedValue({
-      getContent: () => 'Das ist eine Testantwort über die Weiche.',
+    invoke: jest.fn().mockResolvedValue({
+      content: 'Das ist eine Testantwort über die Weiche.',
+      additional_kwargs: {},
+      response_metadata: {},
     }),
   })),
 }));
@@ -125,13 +128,10 @@ describe('ApproveService', () => {
   });
 
   describe('authorization', () => {
-    test('rejects Instandhalter with 403', async () => {
-      try {
-        await GET('/approve/listPendingSessions()', AUTH_INSTANDHALTER);
-        throw new Error('expected 403');
-      } catch (err) {
-        expect(err.status ?? err.response?.status).toBe(403);
-      }
+    test('any authenticated user can access ApproveService (no role guards in BTP deployment)', async () => {
+      // Since roles were removed for BTP deployment, Instandhalter can also access approve endpoints.
+      const { data } = await GET('/approve/listPendingSessions()', AUTH_INSTANDHALTER);
+      expect(data).toBeDefined(); // auth passed
     });
 
     test('rejects unauthenticated with 401', async () => {

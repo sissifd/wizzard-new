@@ -3,7 +3,7 @@
  * Bereitgestellt via A2A-Protokoll unter /a2a/wizard-agent.
  */
 @agent
-@requires: 'Instandhalter'
+@requires: 'authenticated-user'
 @agent.instructions: 'Du führst eine Weichenaufnahme durch. Wenn weicheAnlegen eine sessionId zurückgibt, schreibe diese immer als „Session-ID: <uuid>" in deine Antwort (ersetze <uuid> durch den echten Wert). Stelle dem Nutzer danach immer genau die vom Backend gelieferte nächste Frage — keine anderen Fragen, keine eigenen Berechnungen. Rechne niemals selbst Technische Plätze aus.'
 service WizardAgentService {
 

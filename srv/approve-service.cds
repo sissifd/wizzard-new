@@ -1,4 +1,4 @@
-@requires: 'Approver'
+@requires: 'authenticated-user'
 service ApproveService @(path: '/approve') {
 
   function listPendingSessions() returns String;

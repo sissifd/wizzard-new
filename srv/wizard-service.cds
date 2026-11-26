@@ -40,7 +40,7 @@ service WizardService @(path: '/wizard') {
     message      : String;
   };
 
-  @requires: 'Instandhalter'
+  @requires: 'authenticated-user'
   action submitAnswer(
     sessionId    : String,
     questionId   : String,
@@ -52,7 +52,7 @@ service WizardService @(path: '/wizard') {
     tpPreview    : String; // JSON
   };
 
-  @requires: 'Instandhalter'
+  @requires: 'authenticated-user'
   action submitSession(
     sessionId    : String
   ) returns {
@@ -60,7 +60,7 @@ service WizardService @(path: '/wizard') {
     message      : String;
   };
 
-  @requires: 'Instandhalter'
+  @requires: 'authenticated-user'
   action bulkSubmitWithDefaults(
     sessionId    : String
   ) returns {

@@ -72,12 +72,16 @@ describe('WizardService — Anlage-Flow (Instandhalter)', () => {
     }
   });
 
-  test('wrong-role (Approver) is rejected on submitAnswer with 403', async () => {
+  test('any authenticated user can call submitAnswer (no role guards in BTP deployment)', async () => {
+    // Since roles were removed for BTP deployment (@requires: 'authenticated-user'),
+    // the approver user can also access wizard endpoints.
+    // This test verifies the endpoint is reachable, not that it's rejected.
     try {
       await POST('/wizard/submitAnswer', { sessionId: 'any', questionId: 'any', answer: 'any', source: 'human-confirmed' }, WRONG_ROLE_AUTH);
-      throw new Error('expected 403 but request succeeded');
+      // 404 (session not found) is acceptable — means auth passed
     } catch (err) {
-      expect(err.status ?? err.response?.status).toBe(403);
+      const status = err.status ?? err.response?.status;
+      expect([404, 400]).toContain(status); // auth passed, session just doesn't exist
     }
   });
 

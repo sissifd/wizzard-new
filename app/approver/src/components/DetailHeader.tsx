@@ -1,0 +1,174 @@
+import {
+  DynamicPage,
+  DynamicPageTitle,
+  DynamicPageHeader,
+  Label,
+  Tag,
+  Tab,
+  TabContainer,
+  Text,
+  Title,
+} from '@ui5/webcomponents-react';
+import TitleLevel from '@ui5/webcomponents/dist/types/TitleLevel.js';
+import TagDesign from '@ui5/webcomponents/dist/types/TagDesign.js';
+import { t } from '@tpw/shared/src/i18n/index';
+import { StatusTag } from '@tpw/shared/src/ui/StatusTag';
+import type { UIStatus } from '@tpw/shared/src/ui/StatusTag';
+import { rootKey } from '@tpw/shared/src/domain/tp';
+import type { SessionRow, TP, SessionAnswer, Vollstaendigkeit } from '@tpw/shared/src/api/types';
+import { formatDate } from '../state';
+import SubheaderActions from './SubheaderActions';
+
+interface DetailHeaderProps {
+  session: SessionRow;
+  tps: TP[];
+  answers: SessionAnswer[];
+  vollstaendigkeit: Vollstaendigkeit | null;
+  onApprove: () => void;
+  onAddTp: () => void;
+  onReject: () => void;
+  onToggleAssistant: () => void;
+  /** Forwarded from FlexibleColumnLayout slot prop */
+  slot?: string;
+}
+
+const kpiGrid: React.CSSProperties = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
+  gap: '16px 24px',
+  alignItems: 'start',
+  padding: '0 16px 16px',
+};
+
+const kpiItem: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
+};
+
+const tpCountStyle: React.CSSProperties = {
+  fontSize: '20px',
+  fontFamily: 'var(--sapFontBoldFamily)',
+  color: 'var(--sapTextColor)',
+  lineHeight: 1.2,
+};
+
+const tpSplitStyle: React.CSSProperties = {
+  fontSize: '12px',
+  color: 'var(--sapContent_LabelColor)',
+};
+
+export default function DetailHeader({
+  session,
+  tps,
+  answers,
+  vollstaendigkeit,
+  onApprove,
+  onAddTp,
+  onReject,
+  onToggleAssistant,
+  slot,
+}: DetailHeaderProps) {
+  const rk = rootKey(session.ds100, session.switchNumber);
+  const title = t('instandhalter.switchTitle', {
+    switchNumber: session.switchNumber,
+    ds100: session.ds100,
+  });
+  const subheading = t('approver.subheading', {
+    rootKey: rk,
+    basicForm: session.basicForm,
+    date: formatDate(session.submittedAt),
+  });
+
+  const aCount = tps.filter((tp) => tp.isAutomatic).length;
+  const oCount = tps.length - aCount;
+
+  const fehlende = vollstaendigkeit?.fehlendePflicht.length ?? 0;
+  const pflichtangabenTag =
+    fehlende === 0 ? (
+      <Tag design={TagDesign.Positive}>{t('approver.mandatoryOk')}</Tag>
+    ) : (
+      <Tag design={TagDesign.Negative}>{t('approver.mandatoryMissing', { count: fehlende })}</Tag>
+    );
+
+  const unbestaetigte = answers.filter((a) => a.source === 'agent-default').length;
+  const vorgabenTag =
+    unbestaetigte === 0 ? (
+      <Tag design={TagDesign.Positive}>{t('approver.defaultsOk')}</Tag>
+    ) : (
+      <Tag design={TagDesign.Critical}>{t('approver.defaultsOpen', { count: unbestaetigte })}</Tag>
+    );
+
+  // Increment 1: Fertigmeldung always not checked
+  const fertigmeldungTag = (
+    <Tag design={TagDesign.Critical}>{t('approver.docNotChecked')}</Tag>
+  );
+
+  // klaerung not stored in DerivedTP entity — count 0 for Increment 1
+  const klaerungsTag = (
+    <Tag design={TagDesign.Positive}>{t('approver.clarificationsNone')}</Tag>
+  );
+
+  return (
+    <DynamicPage
+      hidePinButton
+      slot={slot}
+      style={{ height: '100%' }}
+      titleArea={
+        <DynamicPageTitle
+          heading={<Title level={TitleLevel.H3}>{title}</Title>}
+          snappedHeading={<Title level={TitleLevel.H4}>{title}</Title>}
+          subheading={<Text>{subheading}</Text>}
+          actionsBar={
+            <SubheaderActions
+              status={session.status}
+              onApprove={onApprove}
+              onAddTp={onAddTp}
+              onReject={onReject}
+              onToggleAssistant={onToggleAssistant}
+            />
+          }
+        />
+      }
+      headerArea={
+        <DynamicPageHeader>
+          <div style={kpiGrid}>
+            <div style={kpiItem}>
+              <Label>{t('approver.kpiStatus')}</Label>
+              <StatusTag status={session.status as UIStatus} />
+            </div>
+            <div style={kpiItem}>
+              <Label>{t('approver.kpiTps')}</Label>
+              <span style={tpCountStyle}>{tps.length}</span>
+              <span style={tpSplitStyle}>{t('approver.kpiTpsSplit', { a: aCount, o: oCount })}</span>
+            </div>
+            <div style={kpiItem}>
+              <Label>{t('approver.kpiMandatory')}</Label>
+              {pflichtangabenTag}
+            </div>
+            <div style={kpiItem}>
+              <Label>{t('approver.kpiDefaults')}</Label>
+              {vorgabenTag}
+            </div>
+            <div style={kpiItem}>
+              <Label>{t('approver.kpiDocument')}</Label>
+              {fertigmeldungTag}
+            </div>
+            <div style={kpiItem}>
+              <Label>{t('approver.kpiClarifications')}</Label>
+              {klaerungsTag}
+            </div>
+          </div>
+        </DynamicPageHeader>
+      }
+    >
+      <TabContainer>
+        <Tab text={t('approver.tabTps', { count: tps.length })} />
+        <Tab text={t('approver.tabAnswers', { count: answers.length })} />
+        <Tab text={t('approver.tabDocument')} />
+        <Tab text={t('approver.tabHints')} />
+        <Tab text={t('approver.tabLog')} />
+      </TabContainer>
+    </DynamicPage>
+  );
+}

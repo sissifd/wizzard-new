@@ -17,7 +17,7 @@ interface SubheaderActionsProps {
   onToggleAssistant: () => void;
 }
 
-function isEditable(status: SessionStatus): boolean {
+export function isEditable(status: SessionStatus): boolean {
   return status === 'submitted' || status === 'editing';
 }
 

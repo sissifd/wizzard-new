@@ -1,10 +1,12 @@
 import {
+  Bar,
   Button,
   List,
   ListItemGroup,
   ListItemStandard,
   Title,
 } from '@ui5/webcomponents-react';
+import BarDesign from '@ui5/webcomponents/dist/types/BarDesign.js';
 import TitleLevel from '@ui5/webcomponents/dist/types/TitleLevel.js';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 import ListSelectionMode from '@ui5/webcomponents/dist/types/ListSelectionMode.js';
@@ -12,14 +14,12 @@ import ValueState from '@ui5/webcomponents-base/dist/types/ValueState.js';
 import { t } from '@tpw/shared/src/i18n/index';
 import { rootKey } from '@tpw/shared/src/domain/tp';
 import type { SessionRow } from '@tpw/shared/src/api/types';
-import type { Action } from '../state';
 import '@ui5/webcomponents-icons/dist/machine.js';
 import '@ui5/webcomponents-icons/dist/upload.js';
 
 interface SessionListProps {
   sessions: SessionRow[];
   selected: SessionRow | null;
-  dispatch: React.Dispatch<Action>;
   onSelectSession: (session: SessionRow) => void;
   /** Forwarded from FlexibleColumnLayout slot prop */
   slot?: string;
@@ -32,16 +32,6 @@ const statusStateMap: Record<string, ValueState> = {
   failed: ValueState.Negative,
 };
 
-const headerStyle: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  padding: '8px 16px',
-  background: 'var(--sapGroup_TitleBackground)',
-  borderBottom: '1px solid var(--sapList_BorderColor)',
-  flexShrink: 0,
-};
-
 export default function SessionList({ sessions, selected, onSelectSession, slot }: SessionListProps) {
   return (
     // slot must be forwarded so FlexibleColumnLayout can assign this element to the named column
@@ -49,22 +39,25 @@ export default function SessionList({ sessions, selected, onSelectSession, slot 
       slot={slot}
       style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}
     >
-      <div style={headerStyle}>
+      <Bar
+        design={BarDesign.Header}
+        endContent={
+          <Button
+            icon="upload"
+            design={ButtonDesign.Transparent}
+            tooltip={t('approver.fromDocumentTooltip')}
+            disabled
+          >
+            {t('approver.fromDocument')}
+          </Button>
+        }
+      >
         <Title level={TitleLevel.H5}>
           <span data-testid="session-list-title">
             {t('approver.listTitle', { count: sessions.length })}
           </span>
         </Title>
-        <Button
-          design={ButtonDesign.Transparent}
-          icon="upload"
-          accessibleName={t('approver.fromDocument')}
-          tooltip={t('approver.fromDocumentTooltip')}
-          disabled
-        >
-          {t('approver.fromDocument')}
-        </Button>
-      </div>
+      </Bar>
       <div style={{ flex: 1, overflowY: 'auto' }}>
         <List selectionMode={ListSelectionMode.Single}>
           <ListItemGroup headerText={t('approver.groupToReview')}>

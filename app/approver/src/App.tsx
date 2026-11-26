@@ -40,7 +40,6 @@ export default function App() {
     <SessionList
       sessions={state.sessions}
       selected={state.selected}
-      dispatch={dispatch}
       onSelectSession={handleSelectSession}
     />
   );

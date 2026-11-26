@@ -1,0 +1,64 @@
+{
+  "welcomeFile": "/instandhalter/index.html",
+  "authenticationMethod": "route",
+  "logout": {
+    "logoutEndpoint": "/logout",
+    "logoutPage": "/instandhalter/index.html"
+  },
+  "destinations": [
+    {
+      "name": "tp-wizard-srv-api",
+      "url": "~{srv-api/srv-url}",
+      "forwardAuthToken": true
+    }
+  ],
+  "routes": [
+    {
+      "source": "^/wizard/(.*)",
+      "target": "/wizard/$1",
+      "destination": "tp-wizard-srv-api",
+      "authenticationType": "xsuaa",
+      "csrfProtection": false
+    },
+    {
+      "source": "^/approve/(.*)",
+      "target": "/approve/$1",
+      "destination": "tp-wizard-srv-api",
+      "authenticationType": "xsuaa",
+      "csrfProtection": false
+    },
+    {
+      "source": "^/a2a/(.*)",
+      "target": "/a2a/$1",
+      "destination": "tp-wizard-srv-api",
+      "authenticationType": "xsuaa",
+      "csrfProtection": false
+    },
+    {
+      "source": "^/odata/(.*)",
+      "target": "/odata/$1",
+      "destination": "tp-wizard-srv-api",
+      "authenticationType": "xsuaa"
+    },
+    {
+      "source": "^/instandhalter/(.*)$",
+      "target": "$1",
+      "service": "html5-apps-repo-rt",
+      "authenticationType": "xsuaa",
+      "entryPath": "/tp.wizard.instandhalter/index.html"
+    },
+    {
+      "source": "^/approver/(.*)$",
+      "target": "$1",
+      "service": "html5-apps-repo-rt",
+      "authenticationType": "xsuaa",
+      "entryPath": "/tp.wizard.approver/index.html"
+    },
+    {
+      "source": "^/(.*)$",
+      "target": "/tp.wizard.instandhalter/index.html",
+      "service": "html5-apps-repo-rt",
+      "authenticationType": "xsuaa"
+    }
+  ]
+}

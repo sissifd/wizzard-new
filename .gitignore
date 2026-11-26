@@ -10,3 +10,4 @@ default-env.json
 .cdsrc-private.json
 db.sqlite-shm
 db.sqlite-wal
+app/approuter/node_modules/

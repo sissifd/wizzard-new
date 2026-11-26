@@ -11,3 +11,7 @@ default-env.json
 db.sqlite-shm
 db.sqlite-wal
 app/approuter/node_modules/
+mta_archives/
+resources/
+.tp-wizard-new_mta_build_tmp/
+gen/

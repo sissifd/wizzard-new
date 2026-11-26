@@ -10,9 +10,8 @@ build-parameters:
   before-all:
     - builder: custom
       commands:
-        - npm ci --prefix app/instandhalter
+        - npm install --prefix app --workspaces
         - npm run build --prefix app/instandhalter
-        - npm ci --prefix app/approver
         - npm run build --prefix app/approver
 
 modules:

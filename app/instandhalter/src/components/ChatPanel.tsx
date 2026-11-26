@@ -246,6 +246,41 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
 
     const lc = text.toLowerCase();
 
+    // --- "Führe mich durch" / aktuelle Frage als Chat stellen ---
+    // Trigger: any action/guidance intent that is NOT specifically about listing missing fields
+    const isMissingFieldsQuery = /was fehlt|fehlend|noch.*offen|offen.*noch/i.test(lc);
+    const isGuidanceIntent = !isMissingFieldsQuery && (
+      /führ|durchführ|begleit|nächste.*frag|weiter|next|beginn|start/i.test(lc) ||
+      /ich.*möcht|ich.*will|ich.*möchte/i.test(lc) ||
+      /pflichtangaben.*beantwort|beantwort.*pflicht/i.test(lc) ||
+      /wie.*kann.*du.*mir.*helf|was.*kannst.*du/i.test(lc) ||
+      /hilf mir|begleite mich/i.test(lc)
+    );
+
+    if (isGuidanceIntent) {
+      if (!question) {
+        dispatch({ type: 'ADD_MSG', payload: { kind: 'bot', text: 'Alle Pflichtangaben sind beantwortet! Du kannst jetzt einreichen.' } });
+        return;
+      }
+      let prompt = `Gut, ich führe dich durch. Nächste Pflichtangabe:\n\n**${question.text}**`;
+      if (question.answerType === 'Auswahl' && question.options.length > 0) {
+        prompt += `\n\nErlaubte Werte:\n${question.options.map(o => `• ${o}`).join('\n')}`;
+      } else if (question.answerType === 'JaNein') {
+        prompt += '\n\nBitte mit Ja oder Nein antworten.';
+      } else if (question.answerType === 'Menge') {
+        prompt += '\n\nBitte eine ganze Zahl eingeben (0 oder größer).';
+      } else if (question.answerType === 'Einbauorte') {
+        prompt += `\n\nMehrfachauswahl — Optionen:\n${question.options.slice(0, 6).map(o => `• ${o}`).join('\n')}${question.options.length > 6 ? '\n• …' : ''}`;
+      } else {
+        prompt += '\n\nFreitext — tippe den Wert direkt ein.';
+      }
+      if (question.erlaeuterung) {
+        prompt += `\n\n💡 ${question.erlaeuterung}`;
+      }
+      dispatch({ type: 'ADD_MSG', payload: { kind: 'bot', text: prompt } });
+      return;
+    }
+
     // --- Frage über offene/fehlende Pflichtangaben ---
     if (/offen|fehlend|pflicht|was fehlt|noch.*frag/i.test(lc) || text.trim().startsWith('?')) {
       try {

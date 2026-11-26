@@ -220,12 +220,20 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
     const trimmed = v.trim();
     if (phase === 'new') {
       void handleA2aInput(trimmed);
-    } else if (
+      return;
+    }
+    // Detect natural-language questions/commands → route to meta handler
+    const looksLikeQuestion =
       trimmed.startsWith('?') ||
       trimmed.endsWith('?') ||
-      /^(welche[nr]?|wie|was|warum|wann|wer|wo)\b/i.test(trimmed)
-    ) {
-      // Route natural-language questions to meta handler instead of answer validation
+      /^(welche[nr]?|wie|was|warum|wann|wer|wo|stelle\s+mir|zeige?\s+mir|erkläre?|liste|nenn|hilf|kann\s+ich)\b/i.test(trimmed);
+
+    // For Zahl/Menge fields: if the input is not numeric, treat as meta question
+    const isNumericField = question?.answerType === 'Zahl' || question?.answerType === 'Menge';
+    const isNumeric = /^\d+(\.\d+)?$/.test(trimmed);
+    const forceMeta = isNumericField && !isNumeric && trimmed.length > 0;
+
+    if (looksLikeQuestion || forceMeta) {
       void handleMetaQuestion(trimmed);
     } else {
       void handleSubmit(trimmed, 'human-confirmed');

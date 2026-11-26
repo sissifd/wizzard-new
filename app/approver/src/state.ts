@@ -9,6 +9,7 @@ export interface AppState {
   sessions: SessionRow[];
   selected: SessionRow | null;
   tps: TP[];
+  prevTpKeys: Set<string>;
   answers: SessionAnswer[];
   vollstaendigkeit: Vollstaendigkeit | null;
   assistantOpen: boolean;
@@ -22,6 +23,7 @@ export type Action =
   | { type: 'ADD_ASSISTANT_MSG'; msg: ChatMsg }
   | { type: 'TPS_UPDATED'; tps: TP[] }
   | { type: 'ANSWERS_UPDATED'; tps: TP[]; answers: SessionAnswer[] }
+  | { type: 'EXPLAIN_TP'; tpKey: string; sessionId: string }
   | { type: 'SESSION_APPROVED'; sessionId: string }
   | { type: 'SESSION_REJECTED'; sessionId: string; reviewComment: string };
 
@@ -30,6 +32,7 @@ export function initialState(): AppState {
     sessions: [],
     selected: null,
     tps: [],
+    prevTpKeys: new Set<string>(),
     answers: [],
     vollstaendigkeit: null,
     assistantOpen: false,
@@ -64,7 +67,16 @@ export function appReducer(state: AppState, action: Action): AppState {
       return { ...state, tps: action.tps };
 
     case 'ANSWERS_UPDATED':
-      return { ...state, tps: action.tps, answers: action.answers };
+      return {
+        ...state,
+        prevTpKeys: new Set(state.tps.map((tp) => tp.tpKey)),
+        tps: action.tps,
+        answers: action.answers,
+      };
+
+    case 'EXPLAIN_TP':
+      // Task 8 will call erklaereTP; for now open the assistant panel as a stub
+      return { ...state, assistantOpen: true };
 
     case 'SESSION_APPROVED': {
       const updated = state.sessions.filter((s) => s.sessionId !== action.sessionId);

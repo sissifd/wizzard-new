@@ -16,14 +16,17 @@ import { StatusTag } from '@tpw/shared/src/ui/StatusTag';
 import type { UIStatus } from '@tpw/shared/src/ui/StatusTag';
 import { rootKey } from '@tpw/shared/src/domain/tp';
 import type { SessionRow, TP, SessionAnswer, Vollstaendigkeit } from '@tpw/shared/src/api/types';
-import { formatDate } from '../state';
+import { formatDate, type Action } from '../state';
 import SubheaderActions from './SubheaderActions';
+import TpTab from './tabs/TpTab';
 
 interface DetailHeaderProps {
   session: SessionRow;
   tps: TP[];
+  prevTpKeys: Set<string>;
   answers: SessionAnswer[];
   vollstaendigkeit: Vollstaendigkeit | null;
+  dispatch: React.Dispatch<Action>;
   onApprove: () => void;
   onAddTp: () => void;
   onReject: () => void;
@@ -61,8 +64,10 @@ const tpSplitStyle: React.CSSProperties = {
 export default function DetailHeader({
   session,
   tps,
+  prevTpKeys,
   answers,
   vollstaendigkeit,
+  dispatch,
   onApprove,
   onAddTp,
   onReject,
@@ -163,7 +168,16 @@ export default function DetailHeader({
       }
     >
       <TabContainer>
-        <Tab text={t('approver.tabTps', { count: tps.length })} />
+        <Tab text={t('approver.tabTps', { count: tps.length })}>
+          <TpTab
+            tps={tps}
+            ds100={session.ds100}
+            switchNumber={session.switchNumber}
+            prevTpKeys={prevTpKeys}
+            sessionId={session.sessionId}
+            dispatch={dispatch}
+          />
+        </Tab>
         <Tab text={t('approver.tabAnswers', { count: answers.length })} />
         <Tab text={t('approver.tabDocument')} />
         <Tab text={t('approver.tabHints')} />

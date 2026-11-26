@@ -8,6 +8,7 @@ import { appReducer, initialState } from './state';
 import type { SessionRow } from '@tpw/shared/src/api/types';
 import SessionList from './components/SessionList';
 import DetailHeader from './components/DetailHeader';
+import AssistantPanel from './components/AssistantPanel';
 
 export default function App() {
   const [state, dispatch] = useReducer(appReducer, undefined, initialState);
@@ -48,13 +49,19 @@ export default function App() {
     <DetailHeader
       session={state.selected}
       tps={state.tps}
+      prevTpKeys={state.prevTpKeys}
       answers={state.answers}
       vollstaendigkeit={state.vollstaendigkeit}
+      dispatch={dispatch}
       onApprove={() => { /* Task 7 */ }}
       onAddTp={() => { /* Task 6 */ }}
       onReject={() => { /* Task 7 */ }}
       onToggleAssistant={() => dispatch({ type: 'TOGGLE_ASSISTANT' })}
     />
+  ) : null;
+
+  const endColumn = state.assistantOpen ? (
+    <AssistantPanel dispatch={dispatch} />
   ) : null;
 
   return (
@@ -71,7 +78,7 @@ export default function App() {
         style={{ flex: 1, overflow: 'hidden' }}
         startColumn={startColumn}
         midColumn={midColumn}
-        endColumn={null}
+        endColumn={endColumn}
       />
     </div>
   );

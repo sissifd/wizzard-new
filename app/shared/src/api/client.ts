@@ -80,6 +80,10 @@ export const WizardApi = {
     return post('/wizard/submitSession', { sessionId });
   },
 
+  async bulkSubmitWithDefaults(sessionId: string): Promise<{ sessionId: string; defaultedCount: number; status: string }> {
+    return post('/wizard/bulkSubmitWithDefaults', { sessionId });
+  },
+
   async getSession(sessionId: string): Promise<SessionRow> {
     return get<SessionRow>(`/wizard/Sessions('${sessionId}')`);
   },

@@ -199,8 +199,37 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
   const handleChatInput = (v: string) => {
     if (phase === 'new') {
       void handleA2aInput(v);
+    } else if (v.trim().startsWith('?')) {
+      // Meta-Frage: offene Pflichtangaben anzeigen
+      void handleMetaQuestion(v.trim());
     } else {
       void handleSubmit(v, 'human-confirmed');
+    }
+  };
+
+  const handleMetaQuestion = async (text: string) => {
+    if (!session) return;
+    dispatch({ type: 'ADD_MSG', payload: { kind: 'user', text } });
+    try {
+      const openFields = await WizardApi.getOpenFields(session.sessionId);
+      const parsed: string[] = JSON.parse(openFields as unknown as string);
+      const answer = parsed.length === 0
+        ? 'Alle Pflichtangaben sind beantwortet. Du kannst jetzt einreichen.'
+        : `Es fehlen noch ${parsed.length} Pflichtangaben: ${parsed.slice(0, 5).join(', ')}${parsed.length > 5 ? ` … und ${parsed.length - 5} weitere` : ''}.`;
+      dispatch({ type: 'ADD_MSG', payload: { kind: 'bot', text: answer } });
+    } catch {
+      dispatch({ type: 'ADD_MSG', payload: { kind: 'error', text: 'Konnte offene Felder nicht laden.' } });
+    }
+  };
+
+  const handleBulkDefaults = async () => {
+    if (!session) return;
+    dispatch({ type: 'ADD_MSG', payload: { kind: 'bot', text: 'Ich übernehme alle Standardwerte aus dem Regelwerk und reiche ein …' } });
+    try {
+      await WizardApi.bulkSubmitWithDefaults(session.sessionId);
+      dispatch({ type: 'SUBMITTED' });
+    } catch (err) {
+      dispatch({ type: 'ADD_MSG', payload: { kind: 'error', text: err instanceof Error ? err.message : 'Fehler beim Einreichen.' } });
     }
   };
 
@@ -252,6 +281,24 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
       {phase === 'new' && <StartForm dispatch={dispatch} />}
       {phase === 'interview' && question !== null && (
         <AnswerBar question={question} onSubmit={handleSubmit} />
+      )}
+      {phase === 'interview' && (
+        <div style={{ display: 'flex', gap: '8px', padding: '8px 16px 0', flexWrap: 'wrap' }}>
+          <Button
+            design={ButtonDesign.Transparent}
+            onClick={() => void handleMetaQuestion('? Welche Pflichtangaben fehlen noch?')}
+            style={{ fontSize: '12px' }}
+          >
+            ? Offene Felder anzeigen
+          </Button>
+          <Button
+            design={ButtonDesign.Transparent}
+            onClick={() => void handleBulkDefaults()}
+            style={{ fontSize: '12px' }}
+          >
+            ⚡ Alle Vorgaben übernehmen &amp; einreichen
+          </Button>
+        </div>
       )}
       <ChatInput
         placeholder={placeholder}

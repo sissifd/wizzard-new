@@ -1,0 +1,21 @@
+session_sessionId;questionId;questionText;area;answer;source;herkunft;beleg;agentProposal
+a1b2c3d4-0001-0001-0001-000000000001;grundbauform;Welche Grundbauform hat die Weiche?;Grunddaten;EWR;human-confirmed;Dokument;;
+a1b2c3d4-0001-0001-0001-000000000001;zgv_ve;Wie viele Verschlussebenen hat die Zungenvorrichtung?;Zungenvorrichtung;1;human-confirmed;Dokument;;
+a1b2c3d4-0001-0001-0001-000000000001;zgv_vsfa;Haben die Verschlussebenen eine Verschlussfachabdeckung?;Zungenvorrichtung;Nein;agent-default;Vorgabe;;
+a1b2c3d4-0001-0001-0001-000000000001;zgv_fwip;Ist eine Federwippe vorhanden?;Zungenvorrichtung;Nein;agent-default;Vorgabe;;
+a1b2c3d4-0001-0001-0001-000000000001;zgv_rhs;Ist ein Riegelhandschloss vorhanden?;Zungenvorrichtung;Nein;agent-default;Vorgabe;;
+a1b2c3d4-0001-0001-0001-000000000001;zgv_ri;Ist ein mechanischer Riegel vorhanden?;Zungenvorrichtung;Nein;agent-default;Vorgabe;;
+a1b2c3d4-0001-0001-0001-000000000001;zgv_zp;Wie viele Zungenprüfkontakte gibt es?;Zungenvorrichtung;0;human-confirmed;Dokument;;
+a1b2c3d4-0001-0001-0001-000000000001;zgv_zpr;Wie viele mechanische Zungenprüfer gibt es?;Zungenvorrichtung;0;agent-default;Vorgabe;;
+a1b2c3d4-0001-0001-0001-000000000001;zgv_zr;Wie viele Zungenrollvorrichtungspaare gibt es?;Zungenvorrichtung;0;human-confirmed;Dokument;;
+a1b2c3d4-0001-0001-0001-000000000001;zgv_hv;Wie viele fest angebaute Handverschlüsse gibt es?;Zungenvorrichtung;0;agent-default;Vorgabe;;
+a1b2c3d4-0001-0001-0001-000000000001;zgv_dv;Wie viele Dauerverschlüsse gibt es?;Zungenvorrichtung;0;agent-default;Vorgabe;;
+a1b2c3d4-0001-0001-0001-000000000001;hz_bauart;Welche Herzstückbauart hat die Weiche?;Herzstück;0;human-confirmed;Dokument;;
+a1b2c3d4-0001-0001-0001-000000000001;antrieb_art;Welche Art von Antrieb hat die Weiche?;Antrieb;elektromechanisch;agent-default;Vorgabe;;
+a1b2c3d4-0001-0001-0001-000000000001;zgv_wa;Wie viele Antriebe hat die Zungenvorrichtung?;Antrieb;1;human-confirmed;Dokument;;
+a1b2c3d4-0001-0001-0001-000000000001;zgv_prss;Ist ein abschließbarer Prüferschieber vorhanden?;Antrieb;Nein;agent-default;Vorgabe;;
+a1b2c3d4-0001-0001-0001-000000000001;wsig;Wie viele Weichensignale gibt es?;Weichensignal;1;human-confirmed;Dokument;;
+a1b2c3d4-0001-0001-0001-000000000001;wsig_lp;Wie viele Lichtpunkte hat jedes Weichensignal?;Weichensignal;0;agent-default;Vorgabe;;
+a1b2c3d4-0001-0001-0001-000000000001;siwes;Ist eine dezentrale Weichensteuerung vorhanden?;Weichensteuerung;Nein;agent-default;Vorgabe;;
+a1b2c3d4-0001-0001-0001-000000000001;wue;Ist eine Weichenüberwachungseinrichtung vorhanden?;Weichenüberwachung;Nein;human-confirmed;Dokument;;
+a1b2c3d4-0001-0001-0001-000000000001;heizung;Welche Weichenheizung hat die Weiche?;Weichenheizung;keine;human-confirmed;Dokument;;

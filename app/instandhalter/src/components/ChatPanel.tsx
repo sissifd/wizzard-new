@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Avatar, Button } from '@ui5/webcomponents-react';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 import { ChatBubble } from '@tpw/shared/src/ui/ChatBubble';
@@ -33,16 +33,19 @@ const styles = {
     flexShrink: 0,
     display: 'flex',
     flexDirection: 'column',
-    gap: '16px',
+    gap: 0,
     background: 'var(--sapGroup_ContentBackground)',
     border: '1px solid var(--sapGroup_TitleBorderColor)',
     borderRadius: '12px',
-    padding: '16px',
+    overflow: 'hidden',
+    height: '100%',
   } as React.CSSProperties,
   header: {
     display: 'flex',
     alignItems: 'center',
     gap: '12px',
+    padding: '16px 16px 12px',
+    flexShrink: 0,
   } as React.CSSProperties,
   headerText: {
     display: 'flex',
@@ -65,12 +68,22 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     gap: '8px',
+    flex: 1,
+    overflowY: 'auto',
+    minHeight: 0,
+    padding: '0 16px 8px',
   } as React.CSSProperties,
 };
 
 export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
   const { phase, messages, question, session, tps } = state;
   const [a2aSending, setA2aSending] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll to bottom when new messages arrive
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages.length]);
 
   const handleSubmit = async (value: string, source: string = 'human-confirmed') => {
     if (!session || !question) return;
@@ -288,10 +301,13 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
         })}
         {a2aSending && <ChatBubble kind="bot">{t('instandhalter.a2aThinking')}</ChatBubble>}
         {phase === 'interview' && question !== null && <QuestionCard question={question} />}
+        <div ref={messagesEndRef} />
       </div>
-      {phase === 'new' && <StartForm dispatch={dispatch} />}
+      {phase === 'new' && <div style={{ padding: '0 16px 8px', flexShrink: 0 }}><StartForm dispatch={dispatch} /></div>}
       {phase === 'interview' && question !== null && (
-        <AnswerBar question={question} onSubmit={handleSubmit} />
+        <div style={{ flexShrink: 0, borderTop: '1px solid var(--sapList_BorderColor)' }}>
+          <AnswerBar question={question} onSubmit={handleSubmit} />
+        </div>
       )}
       {phase === 'submitted' && (
         <div style={{ padding: '12px 16px', borderTop: '1px solid var(--sapList_BorderColor)' }}>
@@ -325,11 +341,13 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
           </Button>
         </div>
       )}
-      <ChatInput
-        placeholder={placeholder}
-        onSend={handleChatInput}
-        disabled={inputDisabled}
-      />
+      <div style={{ flexShrink: 0, padding: '0 16px 12px' }}>
+        <ChatInput
+          placeholder={placeholder}
+          onSend={handleChatInput}
+          disabled={inputDisabled}
+        />
+      </div>
     </section>
   );
 }

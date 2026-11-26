@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Avatar, Button } from '@ui5/webcomponents-react';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 import { ChatBubble } from '@tpw/shared/src/ui/ChatBubble';
@@ -5,7 +6,9 @@ import { t } from '@tpw/shared/src/i18n/index';
 import { WizardApi } from '@tpw/shared/src/api/client';
 import { BackendError } from '@tpw/shared/src/api/errors';
 import { newSuffixes } from '@tpw/shared/src/domain/tp';
+import type { SessionRow } from '@tpw/shared/src/api/types';
 import type { AppState, AppAction } from '../state';
+import { A2aClient } from '../api/a2aClient';
 import StartForm from './StartForm';
 import QuestionCard from './QuestionCard';
 import AnswerBar from './AnswerBar';
@@ -66,6 +69,7 @@ const styles = {
 
 export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
   const { phase, messages, question, session, tps } = state;
+  const [a2aSending, setA2aSending] = useState(false);
 
   const handleSubmit = async (value: string, source: string = 'human-confirmed') => {
     if (!session || !question) return;
@@ -130,6 +134,40 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
     }
   };
 
+  const handleA2aInput = async (text: string) => {
+    dispatch({ type: 'ADD_MSG', payload: { kind: 'user', text } });
+    setA2aSending(true);
+    try {
+      const result = await A2aClient.sendMessage(text);
+
+      if (result.sessionId) {
+        const [tpPreview, nextQuestion, openFields, sessionRow] = await Promise.all([
+          WizardApi.getTPPreview(result.sessionId),
+          WizardApi.getNextQuestion(result.sessionId),
+          WizardApi.getOpenFields(result.sessionId),
+          WizardApi.getSession(result.sessionId),
+        ]);
+
+        const session: SessionRow = {
+          ...sessionRow,
+          derivedTPCount: tpPreview.length,
+        };
+
+        dispatch({
+          type: 'START_SESSION',
+          payload: { session, tps: tpPreview, question: nextQuestion, openFields, createdMsg: result.answer },
+        });
+      } else {
+        dispatch({ type: 'ADD_MSG', payload: { kind: 'bot', text: result.answer } });
+      }
+    } catch (err) {
+      const message = err instanceof BackendError ? err.message : String(err);
+      dispatch({ type: 'ADD_MSG', payload: { kind: 'error', text: message } });
+    } finally {
+      setA2aSending(false);
+    }
+  };
+
   const handleDemo = async () => {
     if (!session || !DemoPlayer) return;
     try {
@@ -152,7 +190,19 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
           ? t('instandhalter.phValue')
           : t('instandhalter.phAnswer');
 
-  const inputDisabled = phase !== 'interview' || question === null;
+  // phase 'new': enabled for A2A free-text input; disabled while A2A is in-flight.
+  // phase 'interview' with question: enabled for structured answer input.
+  // other phases: disabled.
+  const inputDisabled =
+    a2aSending || (phase !== 'new' && (phase !== 'interview' || question === null));
+
+  const handleChatInput = (v: string) => {
+    if (phase === 'new') {
+      void handleA2aInput(v);
+    } else {
+      void handleSubmit(v, 'human-confirmed');
+    }
+  };
 
   return (
     <section style={styles.panel}>
@@ -196,6 +246,7 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
             </ChatBubble>
           );
         })}
+        {a2aSending && <ChatBubble kind="bot">{t('instandhalter.a2aThinking')}</ChatBubble>}
         {question !== null && <QuestionCard question={question} />}
       </div>
       {phase === 'new' && <StartForm dispatch={dispatch} />}
@@ -204,7 +255,7 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
       )}
       <ChatInput
         placeholder={placeholder}
-        onSend={(v) => handleSubmit(v, 'human-confirmed')}
+        onSend={handleChatInput}
         disabled={inputDisabled}
       />
     </section>

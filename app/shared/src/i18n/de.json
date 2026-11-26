@@ -74,6 +74,7 @@
     "done": "Alle Angaben sind erfasst: {count} technische Plätze. Prüf die Struktur rechts und reiche die Weiche ein.",
     "doneFreeText": "Alle Angaben sind erfasst. Du kannst die Weiche jetzt einreichen.",
     "useForm": "Bitte nutze oben das Formular – Betriebsstelle, Weichennummer und Grundbauform.",
+    "a2aThinking": "Ich denke nach …",
     "phStart": "z. B. „NI, Weiche 2006, EWR“",
     "phValue": "Wert eingeben",
     "phAnswer": "Antwort tippen oder oben wählen",

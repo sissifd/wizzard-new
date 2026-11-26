@@ -87,6 +87,7 @@ module.exports = (srv) => {
     }
 
     const sessionId = randomUUID();
+    const createdAt = new Date().toISOString();
     SESSION_STORE.set(sessionId, {
       sessionId,
       ds100,
@@ -96,8 +97,29 @@ module.exports = (srv) => {
       createdBy: req.user.id,
       answers: [],
       status: 'open',
-      createdAt: new Date().toISOString(),
+      createdAt,
     });
+
+    // Persist immediately so the session is readable via OData even before submit.
+    const db = await cds.connect.to('db');
+    await db.run(
+      INSERT.into('tp.wizard.WizardSession').entries({
+        sessionId,
+        ds100,
+        switchNumber,
+        basicForm,
+        fertigmeldung: req.data.fertigmeldung || null,
+        answersJson: '[]',
+        status: 'open',
+        derivedTPCount: 0,
+        createdAt,
+        submittedAt: null,
+        approvedAt: null,
+        creationResult: null,
+        reviewComment: null,
+        createdBy: req.user.id,
+      }),
+    );
 
     LOG.info(`Session created: ${sessionId} für ${ds100} Weiche ${switchNumber} (${basicForm})`);
     return { sessionId, message: 'Session erstellt' };
@@ -290,7 +312,7 @@ module.exports = (srv) => {
     session.tpPreview = tps;
 
     await db.run(
-      INSERT.into('tp.wizard.WizardSession').entries({
+      UPSERT.into('tp.wizard.WizardSession').entries({
         sessionId: session.sessionId,
         ds100: session.ds100,
         switchNumber: session.switchNumber,
@@ -338,7 +360,7 @@ module.exports = (srv) => {
     session.tpPreview = tps;
 
     await db.run(
-      INSERT.into('tp.wizard.WizardSession').entries({
+      UPSERT.into('tp.wizard.WizardSession').entries({
         sessionId: session.sessionId,
         ds100: session.ds100,
         switchNumber: session.switchNumber,

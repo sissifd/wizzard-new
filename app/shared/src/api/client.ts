@@ -80,6 +80,10 @@ export const WizardApi = {
     return post('/wizard/submitSession', { sessionId });
   },
 
+  async getSession(sessionId: string): Promise<SessionRow> {
+    return get<SessionRow>(`/wizard/Sessions('${sessionId}')`);
+  },
+
   async listMySessions(): Promise<SessionRow[]> {
     const { value } = await get<{ value: SessionRow[] }>('/wizard/Sessions');
     return value;

@@ -134,7 +134,7 @@ export default function AnswerBar({ question, onSubmit }: AnswerBarProps) {
   // Zahl and Text: show a Vorgabe button if one is defined, otherwise no buttons
   if (vorgabe) {
     return (
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', padding: '0 16px 8px' }}>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         <Button
           design={ButtonDesign.Emphasized}
           onClick={() => onSubmit(vorgabe, 'agent-default')}

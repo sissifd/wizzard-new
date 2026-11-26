@@ -381,13 +381,15 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
           );
         })}
         {a2aSending && <ChatBubble kind="bot">{t('instandhalter.a2aThinking')}</ChatBubble>}
-        {phase === 'interview' && question !== null && <QuestionCard question={question} />}
         <div ref={messagesEndRef} />
       </div>
       {phase === 'new' && <div style={{ padding: '0 16px 8px', flexShrink: 0 }}><StartForm dispatch={dispatch} /></div>}
       {phase === 'interview' && question !== null && (
         <div style={{ flexShrink: 0, borderTop: '1px solid var(--sapList_BorderColor)' }}>
-          <AnswerBar question={question} onSubmit={handleSubmit} />
+          <QuestionCard question={question} />
+          <div style={{ padding: '0 16px 12px' }}>
+            <AnswerBar question={question} onSubmit={handleSubmit} />
+          </div>
         </div>
       )}
       {phase === 'submitted' && (

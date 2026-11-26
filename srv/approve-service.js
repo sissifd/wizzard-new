@@ -270,7 +270,7 @@ module.exports = class ApproveService extends cds.ApplicationService {
         return { answer: response.getContent() ?? '', source: 'GPT-5 · AI Core' };
       } catch (err) {
         LOG.error('askAssistant AI Core error:', err.message);
-        return req.error(502, `AI-Anfrage fehlgeschlagen: ${err.message}`);
+        return req.error(502, 'AI-Anfrage fehlgeschlagen');
       }
     });
 

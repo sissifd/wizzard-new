@@ -212,10 +212,9 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
     dispatch({ type: 'ADD_MSG', payload: { kind: 'user', text } });
     try {
       const openFields = await WizardApi.getOpenFields(session.sessionId);
-      const parsed: string[] = JSON.parse(openFields as unknown as string);
-      const answer = parsed.length === 0
+      const answer = openFields.length === 0
         ? 'Alle Pflichtangaben sind beantwortet. Du kannst jetzt einreichen.'
-        : `Es fehlen noch ${parsed.length} Pflichtangaben: ${parsed.slice(0, 5).join(', ')}${parsed.length > 5 ? ` … und ${parsed.length - 5} weitere` : ''}.`;
+        : `Es fehlen noch ${openFields.length} Pflichtangaben: ${openFields.slice(0, 5).join(', ')}${openFields.length > 5 ? ` … und ${openFields.length - 5} weitere` : ''}.`;
       dispatch({ type: 'ADD_MSG', payload: { kind: 'bot', text: answer } });
     } catch {
       dispatch({ type: 'ADD_MSG', payload: { kind: 'error', text: 'Konnte offene Felder nicht laden.' } });

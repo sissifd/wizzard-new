@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@cap-js/agents": "^0.9.11",
+    "@sap-ai-sdk/langchain": "^2.18.0",
+    "@sap-ai-sdk/orchestration": "^2.18.0",
     "@sap/cds": "^10.2.2"
   },
   "devDependencies": {
@@ -21,7 +23,10 @@
   "jest": {
     "testEnvironment": "node",
     "testTimeout": 30000,
-    "testPathIgnorePatterns": ["/node_modules/", "/app/"]
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/app/"
+    ]
   },
   "cds": {
     "requires": {
@@ -47,6 +52,14 @@
         "credentials": {
           "url": "db.sqlite"
         }
+      },
+      "llm": {
+        "kind": "aicore",
+        "model": "gpt-5",
+        "deploymentId": "d6be147abe2e07ad",
+        "params": {
+          "max_tokens": 4096
+        }
       }
     },
     "[test]": {
@@ -61,6 +74,9 @@
     "agents": {
       "quotas": {
         "maxIncomingMessageLength": 500
+      },
+      "params": {
+        "max_tokens": 4096
       }
     }
   }

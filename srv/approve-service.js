@@ -233,6 +233,47 @@ module.exports = class ApproveService extends cds.ApplicationService {
       return { sessionId, questionId, tpPreview: JSON.stringify(tps) };
     });
 
+    this.on('askAssistant', async (req) => {
+      const { sessionId, question } = req.data;
+      const session = await _loadSessionFromDb(sessionId);
+      if (!session) return req.error(404, `Session ${sessionId} nicht gefunden`);
+
+      const db = await cds.connect.to('db');
+      const [answerRows, tpRows] = await Promise.all([
+        db.run(SELECT.from('tp.wizard.SessionAnswer').where({ session_sessionId: sessionId })),
+        db.run(SELECT.from('tp.wizard.DerivedTP').where({ session_sessionId: sessionId })),
+      ]);
+
+      const tpSummary = tpRows.map(tp => `${tp.tpKey} (${tp.isAutomatic ? 'A' : 'O'})`).join(', ') || '(keine)';
+      const answerSummary = answerRows.filter(a => a.answer).map(a => `${a.questionId}=${a.answer}`).join('; ') || '(keine)';
+
+      const systemPrompt = [
+        'Du bist Prüfassistent für eine SAP-Weichenaufnahme (TP-Wizard).',
+        `Weiche: ${session.ds100} ${session.switchNumber} (${session.basicForm})`,
+        `Abgeleitete TPs (${tpRows.length}): ${tpSummary}`,
+        `Angaben: ${answerSummary}`,
+        'Beantworte fachliche Fragen zu dieser Weiche präzise und auf Deutsch. Halte Antworten unter 300 Wörtern.',
+      ].join('\n');
+
+      try {
+        const { OrchestrationClient } = await import('@sap-ai-sdk/orchestration');
+        const client = new OrchestrationClient({
+          llm: { model_name: 'gpt-5', model_params: { max_tokens: 2048 } },
+          templating: {
+            template: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: '{{question}}' },
+            ],
+          },
+        });
+        const response = await client.chatCompletion({ inputParams: { question } });
+        return { answer: response.getContent() ?? '', source: 'GPT-5 · AI Core' };
+      } catch (err) {
+        LOG.error('askAssistant AI Core error:', err.message);
+        return req.error(502, `AI-Anfrage fehlgeschlagen: ${err.message}`);
+      }
+    });
+
     return super.init();
   }
 };

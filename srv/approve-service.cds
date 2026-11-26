@@ -31,4 +31,9 @@ service ApproveService @(path: '/approve') {
     questionId : String;
     tpPreview  : String; // JSON array of DerivedTP
   };
+
+  action askAssistant(sessionId : String, question : String) returns {
+    answer : String;
+    source : String;
+  };
 }

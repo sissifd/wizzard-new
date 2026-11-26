@@ -1,5 +1,13 @@
 'use strict';
 
+jest.unstable_mockModule('@sap-ai-sdk/orchestration', async () => ({
+  OrchestrationClient: jest.fn().mockImplementation(() => ({
+    chatCompletion: jest.fn().mockResolvedValue({
+      getContent: () => 'Das ist eine Testantwort über die Weiche.',
+    }),
+  })),
+}));
+
 process.env.FL_MOCK = 'true';
 
 const cds = require('@sap/cds');
@@ -261,5 +269,35 @@ describe('Regeln.klaerung catalog field (data-contract fix)', () => {
     if (!tps.length) return;
     const { data: expl } = await GET(`/wizard/erklaereTP(sessionId='${c.sessionId}',tpKey='${tps[0].tpKey}')`, AUTH_INSTANDHALTER);
     expect(expl).toHaveProperty('klaerung');
+  });
+});
+
+describe('askAssistant', () => {
+  let assistSessionId;
+
+  beforeAll(async () => {
+    const { data } = await POST('/wizard/createSession', {
+      ds100: 'NRB', switchNumber: '1234', basicForm: 'EWR',
+    }, AUTH_INSTANDHALTER);
+    assistSessionId = data.sessionId;
+    await POST('/wizard/bulkSubmitWithDefaults', { sessionId: assistSessionId }, AUTH_INSTANDHALTER);
+  });
+
+  test('askAssistant returns LLM answer and source', async () => {
+    const { data } = await POST('/approve/askAssistant', {
+      sessionId: assistSessionId,
+      question: 'Warum gibt es ZUBA-WA-02?',
+    }, AUTH);
+    expect(data.answer).toBe('Das ist eine Testantwort über die Weiche.');
+    expect(data.source).toMatch(/GPT-5/);
+  });
+
+  test('askAssistant returns 404 for unknown session', async () => {
+    try {
+      await POST('/approve/askAssistant', { sessionId: 'nonexistent', question: 'test' }, AUTH);
+      throw new Error('expected 404');
+    } catch (err) {
+      expect(err.status ?? err.response?.status).toBe(404);
+    }
   });
 });

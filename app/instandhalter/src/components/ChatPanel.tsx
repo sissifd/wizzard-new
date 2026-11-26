@@ -85,7 +85,13 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
         source,
       );
 
-      const openFields = await WizardApi.getOpenFields(session.sessionId);
+      // getOpenFields is best-effort — if it fails, keep the previous count rather than blocking the whole flow
+      let openFields: string[] = state.openFields;
+      try {
+        openFields = await WizardApi.getOpenFields(session.sessionId);
+      } catch {
+        // non-fatal: stale openFields count is acceptable, next answer will refresh it
+      }
 
       const newSuffs = newSuffixes(prevTps, tpPreview);
       let ackText: string;

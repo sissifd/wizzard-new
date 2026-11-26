@@ -243,19 +243,52 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
   const handleMetaQuestion = async (text: string) => {
     if (!session) return;
     dispatch({ type: 'ADD_MSG', payload: { kind: 'user', text } });
-    try {
-      const [openFields, eingaben] = await Promise.all([
-        WizardApi.getOpenFields(session.sessionId),
-        WizardApi.loadEingaben(),
-      ]);
-      const labels = openFields.map((id) => eingaben.get(id)?.frage ?? id);
-      const answer = openFields.length === 0
-        ? 'Alle Pflichtangaben sind beantwortet. Du kannst jetzt einreichen.'
-        : `Es fehlen noch ${openFields.length} Pflichtangaben:\n${labels.slice(0, 5).map(l => `• ${l}`).join('\n')}${openFields.length > 5 ? `\n• … und ${openFields.length - 5} weitere` : ''}`;
-      dispatch({ type: 'ADD_MSG', payload: { kind: 'bot', text: answer } });
-    } catch {
-      dispatch({ type: 'ADD_MSG', payload: { kind: 'error', text: 'Konnte offene Felder nicht laden.' } });
+
+    const lc = text.toLowerCase();
+
+    // --- Frage über offene/fehlende Pflichtangaben ---
+    if (/offen|fehlend|pflicht|was fehlt|noch.*frag/i.test(lc) || text.trim().startsWith('?')) {
+      try {
+        const [openFields, eingaben] = await Promise.all([
+          WizardApi.getOpenFields(session.sessionId),
+          WizardApi.loadEingaben(),
+        ]);
+        const labels = openFields.map((id) => eingaben.get(id)?.frage ?? id);
+        const answer = openFields.length === 0
+          ? 'Alle Pflichtangaben sind beantwortet. Du kannst jetzt einreichen.'
+          : `Es fehlen noch ${openFields.length} Pflichtangaben:\n${labels.slice(0, 5).map(l => `• ${l}`).join('\n')}${openFields.length > 5 ? `\n• … und ${openFields.length - 5} weitere` : ''}`;
+        dispatch({ type: 'ADD_MSG', payload: { kind: 'bot', text: answer } });
+      } catch {
+        dispatch({ type: 'ADD_MSG', payload: { kind: 'error', text: 'Konnte offene Felder nicht laden.' } });
+      }
+      return;
     }
+
+    // --- Frage über die aktuelle Frage / erlaubte Werte ---
+    if (question && /wert|option|auswahl|bauform|möglichkeit|erlaubt|wie.*eingeben|wie.*antwort|was.*eingeben|format/i.test(lc)) {
+      let answer = `Aktuelle Frage: "${question.text}"\n`;
+      if (question.answerType === 'Auswahl' && question.options.length > 0) {
+        answer += `Erlaubte Werte:\n${question.options.map(o => `• ${o}`).join('\n')}`;
+      } else if (question.answerType === 'JaNein') {
+        answer += 'Erlaubte Antworten: Ja oder Nein';
+      } else if (question.answerType === 'Menge') {
+        answer += 'Erwartet: eine ganze Zahl (0 oder größer)';
+      } else if (question.answerType === 'Zahl') {
+        answer += 'Erwartet: eine Dezimalzahl';
+      } else if (question.answerType === 'Einbauorte') {
+        answer += `Mehrfachauswahl aus: ${question.options.slice(0, 8).join(', ')}${question.options.length > 8 ? ' …' : ''}`;
+      } else {
+        answer += 'Erwartet: Freitext — tippe den Wert direkt ein';
+      }
+      dispatch({ type: 'ADD_MSG', payload: { kind: 'bot', text: answer } });
+      return;
+    }
+
+    // --- Allgemeine Hilfefrage ---
+    const helpText = question
+      ? `Ich begleite dich durch die Weichenerfassung.\n\nAktuelle Frage: "${question.text}"\n\nMöglichkeiten:\n• Frage direkt beantworten (Buttons oder Eingabefeld)\n• "? Offene Felder anzeigen" — zeigt was noch fehlt\n• "⚡ Alle Vorgaben übernehmen" — schließt mit Standardwerten ab\n• Fragen über erlaubte Werte: z.B. "welche Werte sind erlaubt?"`
+      : 'Ich helfe dir beim Anlegen einer Weiche als TP-Struktur.\n\nNenne mir einfach: Betriebsstelle, Weichennummer und Grundbauform (z.B. "NI, Weiche 2006, EWR").';
+    dispatch({ type: 'ADD_MSG', payload: { kind: 'bot', text: helpText } });
   };
 
   const handleBulkDefaults = async () => {

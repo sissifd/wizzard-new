@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Bar, Button, Dialog, List, ListItemStandard, MessageStrip, Text } from '@ui5/webcomponents-react';
+import { Bar, BusyIndicator, Button, Dialog, List, ListItemStandard, MessageStrip, Text } from '@ui5/webcomponents-react';
 import ButtonDesign from '@ui5/webcomponents/dist/types/ButtonDesign.js';
 import MessageStripDesign from '@ui5/webcomponents/dist/types/MessageStripDesign.js';
 import ListSelectionMode from '@ui5/webcomponents/dist/types/ListSelectionMode.js';
@@ -86,9 +86,10 @@ export default function AddTpDialog({ open, sessionId, onClose }: AddTpDialogPro
             {errorMsg}
           </MessageStrip>
         )}
+        {loading && <BusyIndicator active size="S" delay={0} />}
         {!loading && (
           <List
-            selectionMode={ListSelectionMode.Single}
+            selectionMode={ListSelectionMode.SingleStart}
             onSelectionChange={(e) => {
               const item = (e.detail as { selectedItems: HTMLElement[] }).selectedItems[0];
               setSelectedTpKey(item ? (item.dataset.tpKey ?? null) : null);

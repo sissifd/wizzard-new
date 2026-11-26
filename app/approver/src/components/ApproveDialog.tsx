@@ -114,6 +114,7 @@ export default function ApproveDialog({
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       setErrorMsg(msg);
+      setProgressOpen(false); // close ProgressDialog so the error strip in ApproveDialog is visible
       setSteps((prev) =>
         prev.map((s) => (s.state === 'running' ? { ...s, state: 'pending' } : s))
       );

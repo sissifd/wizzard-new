@@ -183,6 +183,8 @@ export default function DetailHeader({
           })}
         </MessageStrip>
       )}
+      {/* spec §3.3 uses "open nach Reject" but the data model sets status to 'editing'
+          when the session is returned for correction — same state, different terminology */}
       {session.status === 'editing' && session.reviewComment && (
         <MessageStrip
           design={MessageStripDesign.Negative}

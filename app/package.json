@@ -1,5 +1,5 @@
 {
   "name": "tp-wizard-ui",
   "private": true,
-  "workspaces": ["shared", "instandhalter"]
+  "workspaces": ["shared", "instandhalter", "approver"]
 }

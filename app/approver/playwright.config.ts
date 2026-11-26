@@ -33,5 +33,13 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      // Placeholder project for VITE_FEATURE_FERTIGMELDUNG=1 E2E tests (Increment 2).
+      // The webServer for this project would need a separate build with the flag set to '1'.
+      // Currently matches no test files — added so the config signals intent and is ready.
+      name: 'fertigmeldung-flag1',
+      testMatch: '**/fertigmeldung-flag1.spec.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
   ],
 });

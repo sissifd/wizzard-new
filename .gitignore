@@ -6,4 +6,5 @@ dist/
 *.sqlite3
 *.db
 .env
+default-env.json
 .cdsrc-private.json

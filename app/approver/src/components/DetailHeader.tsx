@@ -19,6 +19,7 @@ import type { SessionRow, TP, SessionAnswer, Vollstaendigkeit } from '@tpw/share
 import { formatDate, type Action } from '../state';
 import SubheaderActions from './SubheaderActions';
 import TpTab from './tabs/TpTab';
+import AnswersTab from './tabs/AnswersTab';
 
 interface DetailHeaderProps {
   session: SessionRow;
@@ -178,7 +179,23 @@ export default function DetailHeader({
             dispatch={dispatch}
           />
         </Tab>
-        <Tab text={t('approver.tabAnswers', { count: answers.length })} />
+        <Tab
+          text={
+            (vollstaendigkeit?.fehlendePflicht.length ?? 0) > 0
+              ? t('approver.tabAnswersOpen', {
+                  count: answers.length,
+                  open: vollstaendigkeit?.fehlendePflicht.length ?? 0,
+                })
+              : t('approver.tabAnswers', { count: answers.length })
+          }
+        >
+          <AnswersTab
+            answers={answers}
+            vollstaendigkeit={vollstaendigkeit}
+            sessionId={session.sessionId}
+            dispatch={dispatch}
+          />
+        </Tab>
         <Tab text={t('approver.tabDocument')} />
         <Tab text={t('approver.tabHints')} />
         <Tab text={t('approver.tabLog')} />

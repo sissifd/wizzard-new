@@ -27,7 +27,7 @@ function parseNullableQuestion(raw: string | null): Question | null {
   return JSON.parse(raw) as Question;
 }
 
-let eingabenCache: Map<string, { vorgabe: string | null; werte: string | null }> | null = null;
+let eingabenCache: Map<string, { vorgabe: string | null; werte: string | null; typ: string | null }> | null = null;
 let forlaCache: Map<string, string> | null = null;
 
 export const WizardApi = {
@@ -85,12 +85,12 @@ export const WizardApi = {
     return value;
   },
 
-  async loadEingaben(): Promise<Map<string, { vorgabe: string | null; werte: string | null }>> {
+  async loadEingaben(): Promise<Map<string, { vorgabe: string | null; werte: string | null; typ: string | null }>> {
     if (eingabenCache) return eingabenCache;
-    const { value } = await get<{ value: Array<{ ID: string; vorgabe: string | null; werte: string | null }> }>(
-      '/wizard/Eingaben?$select=ID,vorgabe,werte'
+    const { value } = await get<{ value: Array<{ ID: string; vorgabe: string | null; werte: string | null; typ: string | null }> }>(
+      '/wizard/Eingaben?$select=ID,vorgabe,werte,typ'
     );
-    eingabenCache = new Map(value.map((row) => [row.ID, { vorgabe: row.vorgabe, werte: row.werte }]));
+    eingabenCache = new Map(value.map((row) => [row.ID, { vorgabe: row.vorgabe, werte: row.werte, typ: row.typ }]));
     return eingabenCache;
   },
 

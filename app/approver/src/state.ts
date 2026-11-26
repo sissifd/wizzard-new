@@ -65,6 +65,9 @@ export function appReducer(state: AppState, action: Action): AppState {
         prevTpKeys: new Set<string>(),
         answers: action.answers,
         vollstaendigkeit: action.vollstaendigkeit,
+        // Reset chat and greeting guard so each session starts fresh
+        assistantMessages: [],
+        lastGreetedSessionId: null,
       };
 
     case 'TOGGLE_ASSISTANT':

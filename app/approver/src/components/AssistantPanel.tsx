@@ -99,13 +99,17 @@ export default function AssistantPanel({
   const [inputValue, setInputValue] = useState('');
   const [sending, setSending] = useState(false);
   const msgEndRef = useRef<HTMLDivElement>(null);
+  // Ref guard: prevents StrictMode double-invoke from sending the greeting twice
+  // before MARK_SESSION_GREETED propagates through state.
+  const greetingFiredRef = useRef<string | null>(null);
 
-  // Greeting on session select — guard lives in state so re-opening the same
-  // session panel does not repeat it. All deps included; guard prevents double push.
+  // Greeting on session select — guard lives both in state (re-open safe) and
+  // in a ref (StrictMode double-effect safe).
   useEffect(() => {
     if (!selected) return;
     if (lastGreetedSessionId === selected.sessionId) return;
-
+    if (greetingFiredRef.current === selected.sessionId) return;
+    greetingFiredRef.current = selected.sessionId;
     const tpCount = selected.derivedTPCount;
     const defaultsCount = answers.filter((a) => a.source === 'agent-default').length;
     const greeting = buildGreeting(selected, tpCount, vollstaendigkeit, defaultsCount);

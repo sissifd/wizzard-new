@@ -12,6 +12,7 @@ interface AnswersTabProps {
   answers: SessionAnswer[];
   vollstaendigkeit: Vollstaendigkeit | null;
   sessionId: string;
+  sessionStatus: string;
   dispatch: React.Dispatch<Action>;
 }
 
@@ -101,7 +102,7 @@ const tagAreaStyle: React.CSSProperties = {
   flexShrink: 0,
 };
 
-export default function AnswersTab({ answers, vollstaendigkeit, sessionId, dispatch }: AnswersTabProps) {
+export default function AnswersTab({ answers, vollstaendigkeit, sessionId, sessionStatus, dispatch }: AnswersTabProps) {
   const [editTarget, setEditTarget] = useState<SessionAnswer | null>(null);
   const [toastOpen, setToastOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
@@ -160,16 +161,18 @@ export default function AnswersTab({ answers, vollstaendigkeit, sessionId, dispa
                           {t(`herkunft.${hk}`)}
                         </Tag>
                       </div>
-                      <Button
-                        icon="edit"
-                        design={ButtonDesign.Transparent}
-                        accessibleName={t('approver.editAnswer')}
-                        tooltip={t('approver.editAnswer')}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setEditTarget(answer);
-                        }}
-                      />
+                      {(sessionStatus === 'submitted' || sessionStatus === 'editing') && (
+                        <Button
+                          icon="edit"
+                          design={ButtonDesign.Transparent}
+                          accessibleName={t('approver.editAnswer')}
+                          tooltip={t('approver.editAnswer')}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditTarget(answer);
+                          }}
+                        />
+                      )}
                     </div>
                   </ListItemCustom>
                 );

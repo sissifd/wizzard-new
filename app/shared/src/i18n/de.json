@@ -204,6 +204,14 @@
     "toastDocCreated": "Weiche {nr} angelegt · {count} TPs",
     "runDoc": "Fertigmeldung abgleichen",
     "runDocCreate": "Fertigmeldung verarbeiten",
-    "runApprove": "Freigabe {title}"
+    "runApprove": "Freigabe {title}",
+    "stepValidateTps": "TP-Struktur validieren",
+    "stepValidateTpsTech": "validiere(tps)",
+    "stepCheckStatus": "Status prüfen",
+    "stepCheckStatusTech": "submitted | editing",
+    "stepBulkCreate": "TPs per Bulk anlegen ({count})",
+    "stepBulkCreateTech": "bulkCreateFunctionalLocations · Mock-Port",
+    "stepSetStatus": "Status setzen: created",
+    "stepSetStatusTech": "ApproveService.approve()"
   }
 }

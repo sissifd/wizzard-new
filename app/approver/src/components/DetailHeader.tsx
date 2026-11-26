@@ -3,6 +3,7 @@ import {
   DynamicPageTitle,
   DynamicPageHeader,
   Label,
+  MessageStrip,
   Tag,
   Tab,
   TabContainer,
@@ -11,6 +12,7 @@ import {
 } from '@ui5/webcomponents-react';
 import TitleLevel from '@ui5/webcomponents/dist/types/TitleLevel.js';
 import TagDesign from '@ui5/webcomponents/dist/types/TagDesign.js';
+import MessageStripDesign from '@ui5/webcomponents/dist/types/MessageStripDesign.js';
 import { t } from '@tpw/shared/src/i18n/index';
 import { StatusTag } from '@tpw/shared/src/ui/StatusTag';
 import type { UIStatus } from '@tpw/shared/src/ui/StatusTag';
@@ -169,6 +171,27 @@ export default function DetailHeader({
         </DynamicPageHeader>
       }
     >
+      {session.status === 'created' && (
+        <MessageStrip
+          design={MessageStripDesign.Positive}
+          hideCloseButton
+          style={{ margin: '0 16px 8px' }}
+        >
+          {t('approver.stripCreatedMock', {
+            count: session.derivedTPCount,
+            failed: 0,
+          })}
+        </MessageStrip>
+      )}
+      {session.status === 'editing' && session.reviewComment && (
+        <MessageStrip
+          design={MessageStripDesign.Negative}
+          hideCloseButton
+          style={{ margin: '0 16px 8px' }}
+        >
+          {t('approver.stripRejected', { comment: session.reviewComment })}
+        </MessageStrip>
+      )}
       <TabContainer>
         <Tab text={t('approver.tabTps', { count: tps.length })}>
           <TpTab
@@ -194,6 +217,7 @@ export default function DetailHeader({
             answers={answers}
             vollstaendigkeit={vollstaendigkeit}
             sessionId={session.sessionId}
+            sessionStatus={session.status}
             dispatch={dispatch}
           />
         </Tab>

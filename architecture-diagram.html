@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>TP-Wizard — Architekturüberblick</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#F5F6F7}
+:root{
+  --sap-blue:#0070F2;--sap-dark:#354A5F;--sap-gold:#F0AB00;
+  --zu:#E8F5E9;--zub:#388E3C;
+  --zb:#E8F4FC;--zbb:#0070F2;
+  --zo:#FFF8E1;--zob:#F0AB00;
+}
+.toolbar{display:flex;align-items:center;gap:10px;padding:10px 20px;background:#fff;border-bottom:1px solid #ddd}
+.toolbar h1{flex:1;font-size:16px;margin:0;color:#354A5F}
+.btn{padding:6px 14px;border:1px solid #0070F2;border-radius:4px;background:#fff;color:#0070F2;cursor:pointer;font-size:13px}
+.btn:hover{background:#E8F4FC}
+.wrap{padding:20px;display:flex;gap:16px}
+.svg-box{background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.12);overflow:auto;padding:12px;flex:1}
+.detail{width:260px;background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.12);padding:16px;display:none}
+.detail.on{display:block}
+.detail h2{font-size:14px;color:#354A5F;margin:0 0 10px}
+.df{margin-bottom:10px}
+.dl{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.5px}
+.dv{font-size:12px;color:#354A5F;margin-top:2px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <h1>TP-Wizard — Architekturüberblick (Hochebene)</h1>
+  <button class="btn" onclick="exportPNG()">Export PNG</button>
+  <button class="btn" onclick="exportDrawio()">Export draw.io</button>
+</div>
+<div class="wrap">
+<div class="svg-box">
+<svg id="svg" viewBox="0 0 1100 650" width="1100" height="650" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="ah-blue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#0070F2"/></marker>
+  <marker id="ah-gold" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#F0AB00"/></marker>
+  <marker id="ah-dark" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#354A5F"/></marker>
+
+  <symbol id="i-user" viewBox="0 0 48 48">
+    <circle cx="24" cy="15" r="10" fill="none" stroke="#354A5F" stroke-width="2.5"/>
+    <path d="M6 44C6 30 42 30 42 44" fill="none" stroke="#354A5F" stroke-width="2.5"/>
+  </symbol>
+  <symbol id="i-cloud" viewBox="0 0 48 48">
+    <path d="M12 36C4 36 4 24 12 24C12 14 24 10 32 18C42 14 46 24 40 32C46 32 46 38 40 38L12 38Z" fill="none" stroke="#0070F2" stroke-width="2"/>
+  </symbol>
+  <symbol id="i-ai" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="17" fill="none" stroke="#0070F2" stroke-width="2"/>
+    <circle cx="24" cy="24" r="7" fill="none" stroke="#0070F2" stroke-width="1.5"/>
+    <line x1="24" y1="7" x2="24" y2="17" stroke="#0070F2" stroke-width="1.5"/>
+    <line x1="24" y1="31" x2="24" y2="41" stroke="#0070F2" stroke-width="1.5"/>
+    <line x1="7" y1="24" x2="17" y2="24" stroke="#0070F2" stroke-width="1.5"/>
+    <line x1="31" y1="24" x2="41" y2="24" stroke="#0070F2" stroke-width="1.5"/>
+  </symbol>
+  <symbol id="i-db" viewBox="0 0 48 48">
+    <ellipse cx="24" cy="12" rx="16" ry="6" fill="none" stroke="#354A5F" stroke-width="2"/>
+    <path d="M8 12v24c0 6 32 6 32 0V12" fill="none" stroke="#354A5F" stroke-width="2"/>
+    <ellipse cx="24" cy="24" rx="16" ry="4" fill="none" stroke="#354A5F" stroke-width="1" opacity=".35"/>
+  </symbol>
+  <symbol id="i-srv" viewBox="0 0 48 48">
+    <rect x="8" y="6" width="32" height="10" rx="2" fill="none" stroke="#354A5F" stroke-width="2"/>
+    <rect x="8" y="19" width="32" height="10" rx="2" fill="none" stroke="#354A5F" stroke-width="2"/>
+    <rect x="8" y="32" width="32" height="10" rx="2" fill="none" stroke="#354A5F" stroke-width="2"/>
+    <circle cx="13" cy="11" r="2" fill="#256f3a"/>
+    <circle cx="13" cy="24" r="2" fill="#256f3a"/>
+    <circle cx="13" cy="37" r="2" fill="#256f3a"/>
+  </symbol>
+  <symbol id="i-shield" viewBox="0 0 48 48">
+    <path d="M24 4L40 10v18c0 10-16 18-16 18S8 38 8 28V10Z" fill="none" stroke="#0070F2" stroke-width="2"/>
+    <path d="M17 24l5 5 9-10" fill="none" stroke="#0070F2" stroke-width="2"/>
+  </symbol>
+  <symbol id="i-doc" viewBox="0 0 48 48">
+    <path d="M10 4h22l8 8v32H10Z" fill="none" stroke="#354A5F" stroke-width="2"/>
+    <path d="M32 4v8h8" fill="none" stroke="#354A5F" stroke-width="2"/>
+    <line x1="16" y1="22" x2="32" y2="22" stroke="#354A5F" stroke-width="1.5"/>
+    <line x1="16" y1="30" x2="32" y2="30" stroke="#354A5F" stroke-width="1.5"/>
+    <line x1="16" y1="38" x2="24" y2="38" stroke="#354A5F" stroke-width="1.5"/>
+  </symbol>
+</defs>
+
+<!-- ── ZONE: Nutzer ── -->
+<rect x="20" y="12" width="1060" height="82" rx="8" fill="var(--zu)" stroke="var(--zub)" stroke-width="1.5"/>
+<text x="34" y="30" font-size="10" font-weight="700" letter-spacing=".8" text-transform="uppercase" fill="#388E3C">NUTZER</text>
+
+<!-- Instandhalter -->
+<g id="g-ih" onclick="showD('ih')" style="cursor:pointer">
+  <rect x="190" y="22" width="160" height="62" rx="8" fill="white" stroke="#388E3C" stroke-width="1.5"/>
+  <use href="#i-user" x="195" y="26" width="30" height="30"/>
+  <text x="270" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="#354A5F">Instandhalter</text>
+  <text x="270" y="66" text-anchor="middle" font-size="10" fill="#666">Tablet · Cozy</text>
+  <text x="270" y="78" text-anchor="middle" font-size="10" fill="#666">Chat-Wizard</text>
+</g>
+
+<!-- Approver -->
+<g id="g-ap" onclick="showD('ap')" style="cursor:pointer">
+  <rect x="740" y="22" width="160" height="62" rx="8" fill="white" stroke="#388E3C" stroke-width="1.5"/>
+  <use href="#i-user" x="745" y="26" width="30" height="30"/>
+  <text x="820" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="#354A5F">Approver</text>
+  <text x="820" y="66" text-anchor="middle" font-size="10" fill="#666">Desktop · Cozy</text>
+  <text x="820" y="78" text-anchor="middle" font-size="10" fill="#666">Prüfung &amp; Freigabe</text>
+</g>
+
+<!-- ── ZONE: SAP BTP ── -->
+<rect x="20" y="108" width="1060" height="400" rx="8" fill="var(--zb)" stroke="var(--zbb)" stroke-width="1.5"/>
+<text x="34" y="126" font-size="10" font-weight="700" letter-spacing=".8" fill="#0070F2">SAP BUSINESS TECHNOLOGY PLATFORM (BTP) — CLOUD FOUNDRY</text>
+
+<!-- sublayer label: Presentation -->
+<text x="34" y="148" font-size="9.5" fill="#888" font-style="italic">Presentation</text>
+
+<!-- Instandhalter App -->
+<g id="g-iapp" onclick="showD('iapp')" style="cursor:pointer">
+  <rect x="55" y="154" width="210" height="68" rx="8" fill="white" stroke="#0070F2" stroke-width="1.5"/>
+  <use href="#i-cloud" x="59" y="158" width="34" height="34"/>
+  <text x="160" y="178" text-anchor="middle" font-size="12" font-weight="600" fill="#354A5F">Instandhalter App</text>
+  <text x="160" y="192" text-anchor="middle" font-size="10" fill="#666">React 19 · UI5-WC · Vite</text>
+  <text x="160" y="206" text-anchor="middle" font-size="10" fill="#666">Chat-Wizard · A2A-Client</text>
+</g>
+
+<!-- Approuter -->
+<g id="g-ar" onclick="showD('ar')" style="cursor:pointer">
+  <rect x="435" y="154" width="210" height="68" rx="8" fill="white" stroke="#0070F2" stroke-width="1.5"/>
+  <use href="#i-shield" x="439" y="158" width="34" height="34"/>
+  <text x="540" y="178" text-anchor="middle" font-size="12" font-weight="600" fill="#354A5F">Approuter</text>
+  <text x="540" y="192" text-anchor="middle" font-size="10" fill="#666">Standalone · XSUAA</text>
+  <text x="540" y="206" text-anchor="middle" font-size="10" fill="#666">authenticated-user</text>
+</g>
+
+<!-- Approver App -->
+<g id="g-aapp" onclick="showD('aapp')" style="cursor:pointer">
+  <rect x="820" y="154" width="210" height="68" rx="8" fill="white" stroke="#0070F2" stroke-width="1.5"/>
+  <use href="#i-cloud" x="824" y="158" width="34" height="34"/>
+  <text x="925" y="178" text-anchor="middle" font-size="12" font-weight="600" fill="#354A5F">Approver App</text>
+  <text x="925" y="192" text-anchor="middle" font-size="10" fill="#666">React 19 · UI5-WC · Vite</text>
+  <text x="925" y="206" text-anchor="middle" font-size="10" fill="#666">FCL · Prüfassistent-Chat</text>
+</g>
+
+<!-- sublayer label: Application -->
+<text x="34" y="248" font-size="9.5" fill="#888" font-style="italic">Application</text>
+
+<!-- CAP Backend -->
+<g id="g-cap" onclick="showD('cap')" style="cursor:pointer">
+  <rect x="55" y="254" width="470" height="118" rx="8" fill="white" stroke="#0070F2" stroke-width="1.5"/>
+  <use href="#i-srv" x="59" y="258" width="36" height="36"/>
+  <text x="290" y="278" text-anchor="middle" font-size="13" font-weight="600" fill="#354A5F">CAP Backend (Node.js)</text>
+  <text x="290" y="293" text-anchor="middle" font-size="10" fill="#666">@sap/cds ^10 · Namespace: tp.wizard · FL_MOCK=true</text>
+  <!-- chips row 1 -->
+  <rect x="68" y="302" width="118" height="22" rx="4" fill="#EAF2FE" stroke="#9AC8F5" stroke-width="1"/>
+  <text x="127" y="317" text-anchor="middle" font-size="9.5" fill="#354A5F">WizardService</text>
+  <rect x="196" y="302" width="118" height="22" rx="4" fill="#EAF2FE" stroke="#9AC8F5" stroke-width="1"/>
+  <text x="255" y="317" text-anchor="middle" font-size="9.5" fill="#354A5F">ApproveService</text>
+  <rect x="324" y="302" width="130" height="22" rx="4" fill="#EAF2FE" stroke="#9AC8F5" stroke-width="1"/>
+  <text x="389" y="317" text-anchor="middle" font-size="9.5" fill="#354A5F">WizardAgentService</text>
+  <!-- chips row 2 -->
+  <rect x="68" y="330" width="118" height="22" rx="4" fill="#EAF2FE" stroke="#9AC8F5" stroke-width="1"/>
+  <text x="127" y="345" text-anchor="middle" font-size="9.5" fill="#354A5F">Regelwerk-Engine</text>
+  <rect x="196" y="330" width="118" height="22" rx="4" fill="#EAF2FE" stroke="#9AC8F5" stroke-width="1"/>
+  <text x="255" y="345" text-anchor="middle" font-size="9.5" fill="#354A5F">TP-Ableitung</text>
+  <rect x="324" y="330" width="130" height="22" rx="4" fill="#EAF2FE" stroke="#9AC8F5" stroke-width="1"/>
+  <text x="389" y="345" text-anchor="middle" font-size="9.5" fill="#354A5F">FL Write-Back Port</text>
+  <!-- chips row 3 -->
+  <rect x="68" y="358" width="386" height="8" rx="2" fill="none"/>
+</g>
+
+<!-- SAP AI Core -->
+<g id="g-ai" onclick="showD('ai')" style="cursor:pointer">
+  <rect x="700" y="254" width="340" height="118" rx="8" fill="white" stroke="#0070F2" stroke-width="1.5"/>
+  <use href="#i-ai" x="704" y="258" width="40" height="40"/>
+  <text x="870" y="278" text-anchor="middle" font-size="13" font-weight="600" fill="#354A5F">SAP AI Core</text>
+  <text x="870" y="293" text-anchor="middle" font-size="10" fill="#666">GPT-5 (Reasoning) · Extended Plan</text>
+  <rect x="713" y="306" width="314" height="22" rx="4" fill="#EAF2FE" stroke="#9AC8F5" stroke-width="1"/>
+  <text x="870" y="321" text-anchor="middle" font-size="9.5" fill="#354A5F">A2A: @cap-js/agents (WizardAgent)</text>
+  <rect x="713" y="334" width="314" height="22" rx="4" fill="#EAF2FE" stroke="#9AC8F5" stroke-width="1"/>
+  <text x="870" y="349" text-anchor="middle" font-size="9.5" fill="#354A5F">Chat: @sap-ai-sdk/langchain · OrchestrationClient</text>
+</g>
+
+<!-- sublayer label: Daten -->
+<text x="34" y="398" font-size="9.5" fill="#888" font-style="italic">Datenhaltung</text>
+
+<!-- SQLite -->
+<g id="g-db" onclick="showD('db')" style="cursor:pointer">
+  <rect x="55" y="404" width="220" height="72" rx="8" fill="white" stroke="#0070F2" stroke-width="1.5"/>
+  <use href="#i-db" x="59" y="410" width="34" height="34"/>
+  <text x="165" y="428" text-anchor="middle" font-size="12" font-weight="600" fill="#354A5F">SQLite-Datenbank</text>
+  <text x="165" y="443" text-anchor="middle" font-size="10" fill="#666">Dev: db.sqlite</text>
+  <text x="165" y="458" text-anchor="middle" font-size="10" fill="#666">CF: :memory: (In-Memory)</text>
+</g>
+
+<!-- TP-Regelwerk -->
+<g id="g-rw" onclick="showD('rw')" style="cursor:pointer">
+  <rect x="295" y="404" width="220" height="72" rx="8" fill="white" stroke="#0070F2" stroke-width="1.5"/>
+  <use href="#i-doc" x="299" y="410" width="34" height="34"/>
+  <text x="405" y="428" text-anchor="middle" font-size="12" font-weight="600" fill="#354A5F">TP-Regelwerk</text>
+  <text x="405" y="443" text-anchor="middle" font-size="10" fill="#666">CSV-Katalog (db/data/)</text>
+  <text x="405" y="458" text-anchor="middle" font-size="10" fill="#666">Eingaben · Regeln · Einbauorte</text>
+</g>
+
+<!-- HTML5 Repo -->
+<g id="g-h5" onclick="showD('h5')" style="cursor:pointer">
+  <rect x="820" y="404" width="220" height="72" rx="8" fill="white" stroke="#0070F2" stroke-width="1.5"/>
+  <use href="#i-cloud" x="824" y="410" width="34" height="34"/>
+  <text x="930" y="428" text-anchor="middle" font-size="12" font-weight="600" fill="#354A5F">HTML5 App Repo</text>
+  <text x="930" y="443" text-anchor="middle" font-size="10" fill="#666">BTP html5-apps-repo</text>
+  <text x="930" y="458" text-anchor="middle" font-size="10" fill="#666">app-host · app-runtime</text>
+</g>
+
+<!-- ── ZONE: On-Premise ── -->
+<rect x="20" y="520" width="1060" height="90" rx="8" fill="var(--zo)" stroke="var(--zob)" stroke-width="1.5"/>
+<text x="34" y="538" font-size="10" font-weight="700" letter-spacing=".8" fill="#795f00">SAP ON-PREMISE</text>
+
+<!-- S/4HANA -->
+<g id="g-s4" onclick="showD('s4')" style="cursor:pointer">
+  <rect x="380" y="546" width="330" height="56" rx="8" fill="white" stroke="#F0AB00" stroke-width="1.5"/>
+  <use href="#i-srv" x="384" y="550" width="34" height="34"/>
+  <text x="545" y="572" text-anchor="middle" font-size="12" font-weight="600" fill="#354A5F">SAP S/4HANA</text>
+  <text x="545" y="588" text-anchor="middle" font-size="10" fill="#666">FL Write-Back · RFC/BAPI · FL_MOCK=true</text>
+</g>
+
+<!-- ══ CONNECTORS ══ -->
+
+<!-- 1. Instandhalter → Instandhalter App -->
+<line x1="270" y1="84" x2="175" y2="154" stroke="#0070F2" stroke-width="1.5" fill="none" marker-end="url(#ah-blue)"/>
+<rect x="186" y="112" width="52" height="14" rx="2" fill="white" opacity=".9"/>
+<text x="212" y="123" text-anchor="middle" font-size="9.5" fill="#354A5F">Browser</text>
+
+<!-- 2. Approver → Approver App -->
+<line x1="820" y1="84" x2="920" y2="154" stroke="#0070F2" stroke-width="1.5" fill="none" marker-end="url(#ah-blue)"/>
+<rect x="848" y="112" width="52" height="14" rx="2" fill="white" opacity=".9"/>
+<text x="874" y="123" text-anchor="middle" font-size="9.5" fill="#354A5F">Browser</text>
+
+<!-- 3. Instandhalter App → Approuter -->
+<line x1="265" y1="188" x2="435" y2="188" stroke="#0070F2" stroke-width="1.5" fill="none" marker-end="url(#ah-blue)"/>
+<rect x="316" y="179" width="68" height="14" rx="2" fill="white" opacity=".9"/>
+<text x="350" y="190" text-anchor="middle" font-size="9.5" fill="#354A5F">OData / REST</text>
+
+<!-- 4. Approver App → Approuter -->
+<line x1="820" y1="188" x2="645" y2="188" stroke="#0070F2" stroke-width="1.5" fill="none" marker-end="url(#ah-blue)"/>
+<rect x="705" y="179" width="68" height="14" rx="2" fill="white" opacity=".9"/>
+<text x="739" y="190" text-anchor="middle" font-size="9.5" fill="#354A5F">OData / REST</text>
+
+<!-- 5. Approuter → CAP Backend (L-shape) -->
+<path d="M540 222 L540 240 L290 240 L290 254" stroke="#0070F2" stroke-width="1.5" fill="none" marker-end="url(#ah-blue)"/>
+<rect x="384" y="231" width="68" height="14" rx="2" fill="white" opacity=".9"/>
+<text x="418" y="242" text-anchor="middle" font-size="9.5" fill="#354A5F">OData / REST</text>
+
+<!-- 6. CAP Backend → AI Core -->
+<line x1="525" y1="313" x2="700" y2="313" stroke="#0070F2" stroke-width="1.5" fill="none" marker-end="url(#ah-blue)"/>
+<rect x="570" y="304" width="72" height="14" rx="2" fill="white" opacity=".9"/>
+<text x="606" y="315" text-anchor="middle" font-size="9.5" fill="#354A5F">HTTPS · AI SDK</text>
+
+<!-- 7. CAP Backend → SQLite -->
+<line x1="165" y1="372" x2="165" y2="404" stroke="#0070F2" stroke-width="1.5" fill="none" marker-end="url(#ah-blue)"/>
+<rect x="136" y="383" width="28" height="14" rx="2" fill="white" opacity=".9"/>
+<text x="150" y="394" text-anchor="middle" font-size="9.5" fill="#354A5F">SQL</text>
+
+<!-- 8. CAP Backend → Regelwerk -->
+<line x1="350" y1="372" x2="405" y2="404" stroke="#0070F2" stroke-width="1.5" fill="none" marker-end="url(#ah-blue)"/>
+<rect x="346" y="384" width="62" height="14" rx="2" fill="white" opacity=".9"/>
+<text x="377" y="395" text-anchor="middle" font-size="9.5" fill="#354A5F">CSV-Read</text>
+
+<!-- 9. CAP Backend → S/4HANA (curved) -->
+<path d="M290 372 Q290 490 545 520" stroke="#354A5F" stroke-width="1.5" fill="none" stroke-dasharray="6,3" marker-end="url(#ah-dark)"/>
+<rect x="368" y="456" width="82" height="14" rx="2" fill="white" opacity=".9"/>
+<text x="409" y="467" text-anchor="middle" font-size="9.5" fill="#354A5F">RFC/BAPI (mock)</text>
+
+<!-- 10. Apps → HTML5 Repo (deploy, dashed, gold) -->
+<path d="M930 222 L930 404" stroke="#F0AB00" stroke-width="1.5" fill="none" stroke-dasharray="6,3" marker-end="url(#ah-gold)"/>
+<rect x="898" y="316" width="62" height="14" rx="2" fill="white" opacity=".9"/>
+<text x="929" y="327" text-anchor="middle" font-size="9.5" fill="#354A5F">cf deploy</text>
+
+<!-- ══ LEGEND ══ -->
+<line x1="30" y1="626" x2="1070" y2="626" stroke="#ddd" stroke-width="1"/>
+<line x1="40" y1="642" x2="70" y2="642" stroke="#0070F2" stroke-width="1.5" marker-end="url(#ah-blue)"/>
+<text x="78" y="646" font-size="10" fill="#354A5F">Synchron (OData/REST/HTTPS)</text>
+<line x1="270" y1="642" x2="300" y2="642" stroke="#354A5F" stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#ah-dark)"/>
+<text x="308" y="646" font-size="10" fill="#354A5F">Synchron (RFC/BAPI)</text>
+<line x1="480" y1="642" x2="510" y2="642" stroke="#F0AB00" stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#ah-gold)"/>
+<text x="518" y="646" font-size="10" fill="#354A5F">Deploy-Pfad</text>
+<rect x="670" y="635" width="10" height="10" rx="2" fill="var(--zu)" stroke="var(--zub)"/>
+<text x="686" y="646" font-size="10" fill="#354A5F">Nutzer</text>
+<rect x="740" y="635" width="10" height="10" rx="2" fill="var(--zb)" stroke="var(--zbb)"/>
+<text x="756" y="646" font-size="10" fill="#354A5F">SAP BTP</text>
+<rect x="818" y="635" width="10" height="10" rx="2" fill="var(--zo)" stroke="var(--zob)"/>
+<text x="834" y="646" font-size="10" fill="#354A5F">On-Premise</text>
+</svg>
+</div>
+
+<div id="detail" class="detail">
+  <h2 id="d-title">System</h2>
+  <div class="df"><div class="dl">Typ</div><div class="dv" id="d-type"></div></div>
+  <div class="df"><div class="dl">Zone</div><div class="dv" id="d-zone"></div></div>
+  <div class="df"><div class="dl">Beschreibung</div><div class="dv" id="d-desc"></div></div>
+  <div class="df"><div class="dl">Technologie</div><div class="dv" id="d-tech"></div></div>
+</div>
+</div>
+
+<script>
+const SYS={
+  ih:{label:"Instandhalter",type:"Nutzerrolle",zone:"Nutzer",
+    desc:"Erfasst Weichen per geführtem Chat-Wizard. Gerät: Tablet im Querformat (1194×834), Touch, Cozy-Dichte. Gibt Betriebsstelle, Weichennummer, Grundbauform als Freitext ein — der A2A-Agent übernimmt die Strukturierung.",tech:"—"},
+  ap:{label:"Approver",type:"Nutzerrolle",zone:"Nutzer",
+    desc:"Prüft eingereichte Weichenerfassungen, prüft TP-Struktur und Angaben, gibt frei oder weist mit Kommentar zurück. Gerät: Desktop ≥ 1440 px, Maus, Cozy.",tech:"—"},
+  iapp:{label:"Instandhalter App",type:"React SPA",zone:"SAP BTP — Presentation",
+    desc:"Chat-Wizard für die Weichenerfassung. Sendet Freitext an WizardAgentService (A2A, JSON-RPC). Zeigt TP-Vorschau (rechte Spalte) nach jeder Antwort. Meine-Weichen-Panel für Verlauf.",tech:"React 19, Vite, TypeScript, @ui5/webcomponents-react ~2.29.x, Theme sap_horizon"},
+  ar:{label:"Approuter",type:"BTP Approuter",zone:"SAP BTP — Presentation",
+    desc:"Standalone Approuter erzwingt XSUAA-Authentifizierung. Keine Rollen — authenticated-user für alle Endpoints (xs-security.json). Leitet /wizard, /approve, /a2a an CAP Backend weiter.",tech:"@sap/approuter, xs-app.json, xs-security.json"},
+  aapp:{label:"Approver App",type:"React SPA",zone:"SAP BTP — Presentation",
+    desc:"Flexible-Column-Layout (3 Spalten): Eingangs-Liste (links), TP-Struktur + Angaben/Hinweise/Verlauf (Mitte), Prüfassistent-Chat (rechts). Freigabe- und Zurückweisen-Dialog mit Bestätigung.",tech:"React 19, Vite, TypeScript, @ui5/webcomponents-react ~2.29.x, FlexibleColumnLayout"},
+  cap:{label:"CAP Backend",type:"SAP CAP Node.js",zone:"SAP BTP — Application",
+    desc:"WizardService: Sessions, Antworten, TP-Vorschau, Vollständigkeitsprüfung, Einreichen. ApproveService: Freigabe, Ablehnung, updateAnswer, Prüfassistent. WizardAgentService: A2A-Agent per @cap-js/agents. Regelwerk-Engine berechnet TP-Struktur aus CSV-Katalog.",tech:"@sap/cds ^10, @cap-js/agents ^0.9.11, @sap-ai-sdk/langchain ^2.18.0, Namespace tp.wizard"},
+  ai:{label:"SAP AI Core",type:"BTP KI-Service",zone:"SAP BTP — Application",
+    desc:"Deployment: GPT-5 (Reasoning-Modell, d6be147abe2e07ad). Zwei Anwendungsfälle: (1) A2A via @cap-js/agents — freitextgesteuerte Weichenerfassung durch deepAgent; (2) OrchestrationClient via @sap-ai-sdk/langchain — Prüfassistent-Chat im Approver mit Weichen-Kontext.",tech:"@cap-js/agents (A2A), @sap-ai-sdk/langchain OrchestrationClient, max_tokens: 4096 / 2048"},
+  db:{label:"SQLite-Datenbank",type:"Datenbank",zone:"SAP BTP — Datenhaltung",
+    desc:"Entwicklung: dateibasiertes db.sqlite. CF-Deployment: In-Memory SQLite (:memory: — Daten gehen bei App-Restart verloren). Entities: WizardSession, SessionAnswer, DerivedTP. Migration auf HANA Cloud für Produktion geplant.",tech:"@cap-js/sqlite ^3.1.3"},
+  rw:{label:"TP-Regelwerk",type:"Statische Daten",zone:"SAP BTP — Datenhaltung",
+    desc:"CSV-Dateien in db/data/: Eingaben-Katalog (Fragen, Typen, Optionen, Vorgaben), Ableitungsregeln (Wenn→Dann→TP), Einbauorte (FORLA-Nummern). Beim Start geladen und gecacht. Golden-Cases: NI/W2006/EWR→25 TPs, NRB/W806/EWR→110 TPs.",tech:"tp.wizard.Eingaben.csv, Regeln.csv, Einbauorte.csv"},
+  h5:{label:"HTML5 App Repository",type:"BTP Service",zone:"SAP BTP — Datenhaltung",
+    desc:"SAP HTML5 Application Repository hostet die gebauten React-Bundles. App-Host: Speichert Bundles beim cf deploy. App-Runtime: Liefert Bundles an Approuter aus.",tech:"BTP html5-apps-repo, app-host + app-runtime"},
+  s4:{label:"SAP S/4HANA",type:"On-Premise ERP",zone:"SAP On-Premise",
+    desc:"FL Write-Back: Nach Freigabe werden die abgeleiteten TPs via RFC/BAPI als Functional Locations in S/4HANA angelegt. Aktuell gemockt (FL_MOCK=true in fl-port.js) — echter Schreibzugriff erfordert RFC-Anbindung.",tech:"RFC/BAPI, bulkCreateFunctionalLocations, FL_MOCK=true"}
+};
+
+function showD(id){
+  const s=SYS[id];if(!s)return;
+  document.getElementById('d-title').textContent=s.label;
+  document.getElementById('d-type').textContent=s.type;
+  document.getElementById('d-zone').textContent=s.zone;
+  document.getElementById('d-desc').textContent=s.desc;
+  document.getElementById('d-tech').textContent=s.tech;
+  document.getElementById('detail').classList.add('on');
+}
+
+function exportPNG(){
+  const svg=document.getElementById('svg');
+  const vars={'--sap-blue':'#0070F2','--sap-dark':'#354A5F','--sap-gold':'#F0AB00',
+    '--zu':'#E8F5E9','--zub':'#388E3C','--zb':'#E8F4FC','--zbb':'#0070F2',
+    '--zo':'#FFF8E1','--zob':'#F0AB00'};
+  const clone=svg.cloneNode(true);
+  clone.querySelectorAll('*').forEach(el=>{
+    ['fill','stroke'].forEach(a=>{
+      const v=el.getAttribute(a)||'';
+      if(v.startsWith('var(')){
+        const k=v.match(/var\((--[^)]+)\)/)?.[1];
+        if(k&&vars[k])el.setAttribute(a,vars[k]);
+      }
+    });
+    const st=el.getAttribute('style')||'';
+    let r=st;
+    Object.entries(vars).forEach(([k,v])=>{r=r.replaceAll(`var(${k})`,v)});
+    if(r!==st)el.setAttribute('style',r);
+  });
+  const ser=new XMLSerializer();
+  const blob=new Blob([ser.serializeToString(clone)],{type:'image/svg+xml'});
+  const url=URL.createObjectURL(blob);
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas');
+    c.width=1100*2;c.height=650*2;
+    const ctx=c.getContext('2d');
+    ctx.scale(2,2);ctx.fillStyle='#fff';ctx.fillRect(0,0,1100,650);ctx.drawImage(img,0,0);
+    URL.revokeObjectURL(url);
+    const a=document.createElement('a');a.href=c.toDataURL('image/png');
+    a.download='tp-wizard-architecture.png';a.click();
+  };img.src=url;
+}
+
+function exportDrawio(){
+  const xml=`<?xml version="1.0"?><mxGraphModel><root>
+<mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="zn" value="Nutzer" style="swimlane;startSize=20;fillColor=#E8F5E9;strokeColor=#388E3C;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="20" y="12" width="1060" height="82" as="geometry"/></mxCell>
+<mxCell id="ih" value="Instandhalter&lt;br/&gt;&lt;small&gt;Tablet · Chat-Wizard&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#388E3C;" vertex="1" parent="zn"><mxGeometry x="170" y="10" width="160" height="62" as="geometry"/></mxCell>
+<mxCell id="ap" value="Approver&lt;br/&gt;&lt;small&gt;Desktop · Prüfung&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#388E3C;" vertex="1" parent="zn"><mxGeometry x="720" y="10" width="160" height="62" as="geometry"/></mxCell>
+<mxCell id="zbtp" value="SAP BTP (Cloud Foundry)" style="swimlane;startSize=20;fillColor=#E8F4FC;strokeColor=#0070F2;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="20" y="108" width="1060" height="400" as="geometry"/></mxCell>
+<mxCell id="iapp" value="Instandhalter App&lt;br/&gt;&lt;small&gt;React 19 · UI5-WC · A2A&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#0070F2;" vertex="1" parent="zbtp"><mxGeometry x="35" y="46" width="210" height="68" as="geometry"/></mxCell>
+<mxCell id="ar" value="Approuter&lt;br/&gt;&lt;small&gt;XSUAA · authenticated-user&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#0070F2;" vertex="1" parent="zbtp"><mxGeometry x="415" y="46" width="210" height="68" as="geometry"/></mxCell>
+<mxCell id="aapp" value="Approver App&lt;br/&gt;&lt;small&gt;React 19 · FCL · Prüfassistent&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#0070F2;" vertex="1" parent="zbtp"><mxGeometry x="800" y="46" width="210" height="68" as="geometry"/></mxCell>
+<mxCell id="cap" value="CAP Backend (Node.js)&lt;br/&gt;&lt;small&gt;@sap/cds ^10 · WizardService · ApproveService · WizardAgentService · Regelwerk-Engine&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#0070F2;" vertex="1" parent="zbtp"><mxGeometry x="35" y="146" width="470" height="118" as="geometry"/></mxCell>
+<mxCell id="ai" value="SAP AI Core&lt;br/&gt;&lt;small&gt;GPT-5 · A2A + Prüfassistent&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#0070F2;" vertex="1" parent="zbtp"><mxGeometry x="680" y="146" width="340" height="118" as="geometry"/></mxCell>
+<mxCell id="db" value="SQLite-Datenbank&lt;br/&gt;&lt;small&gt;Dev: db.sqlite / CF: :memory:&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#0070F2;" vertex="1" parent="zbtp"><mxGeometry x="35" y="296" width="220" height="72" as="geometry"/></mxCell>
+<mxCell id="rw" value="TP-Regelwerk&lt;br/&gt;&lt;small&gt;CSV: Eingaben · Regeln · Einbauorte&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#0070F2;" vertex="1" parent="zbtp"><mxGeometry x="275" y="296" width="220" height="72" as="geometry"/></mxCell>
+<mxCell id="h5" value="HTML5 App Repo&lt;br/&gt;&lt;small&gt;app-host · app-runtime&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#0070F2;" vertex="1" parent="zbtp"><mxGeometry x="800" y="296" width="220" height="72" as="geometry"/></mxCell>
+<mxCell id="zonp" value="SAP On-Premise" style="swimlane;startSize=20;fillColor=#FFF8E1;strokeColor=#F0AB00;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="20" y="520" width="1060" height="90" as="geometry"/></mxCell>
+<mxCell id="s4" value="SAP S/4HANA&lt;br/&gt;&lt;small&gt;FL Write-Back · RFC/BAPI · FL_MOCK=true&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#F0AB00;" vertex="1" parent="zonp"><mxGeometry x="360" y="17" width="330" height="56" as="geometry"/></mxCell>
+<mxCell edge="1" source="ih" target="iapp" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell edge="1" source="ap" target="aapp" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell edge="1" source="iapp" target="ar" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell edge="1" source="aapp" target="ar" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell edge="1" source="ar" target="cap" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell edge="1" source="cap" target="ai" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell edge="1" source="cap" target="db" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell edge="1" source="cap" target="rw" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell edge="1" source="cap" target="s4" parent="1" style="dashed=1;endArrow=block;"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root></mxGraphModel>`;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([xml],{type:'application/xml'}));
+  a.download='tp-wizard-architecture.drawio';a.click();
+}
+</script>
+</body>
+</html>

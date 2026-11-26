@@ -10,6 +10,8 @@ const backendProxy = {
 
 export default defineConfig({
   plugins: [react()],
+  // In production (HTML5 Repository), assets are served under /tp.wizard.approver/
+  base: process.env.NODE_ENV === 'production' ? '/tp.wizard.approver/' : '/',
   server: {
     port: 5174,
     proxy: {

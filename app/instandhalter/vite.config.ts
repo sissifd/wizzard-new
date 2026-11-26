@@ -10,6 +10,8 @@ const backendProxy = {
 
 export default defineConfig({
   plugins: [react()],
+  // In production (HTML5 Repository), assets are served under /tp.wizard.instandhalter/
+  base: process.env.NODE_ENV === 'production' ? '/tp.wizard.instandhalter/' : '/',
   server: { proxy: { '/wizard': backendProxy, '/a2a': backendProxy } },
   preview: { proxy: { '/wizard': backendProxy, '/a2a': backendProxy } },
 });

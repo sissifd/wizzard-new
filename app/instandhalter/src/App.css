@@ -1,7 +1,8 @@
 .app-layout {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .main-columns {
@@ -10,11 +11,25 @@
   gap: 16px;
   padding: 16px;
   flex: 1;
+  min-height: 0;
   align-items: flex-start;
+  overflow-y: auto;
+}
+
+/* ChatPanel: fixed height, scrolls internally */
+.main-columns > section:first-child {
+  position: sticky;
+  top: 0;
+  align-self: stretch;
 }
 
 @media (max-width: 1024px) {
   .main-columns {
     flex-direction: column;
+  }
+  .main-columns > section:first-child {
+    position: static;
+    align-self: auto;
+    max-height: 60vh;
   }
 }

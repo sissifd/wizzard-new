@@ -5,13 +5,6 @@
     "logoutEndpoint": "/logout",
     "logoutPage": "/instandhalter/index.html"
   },
-  "destinations": [
-    {
-      "name": "tp-wizard-srv-api",
-      "url": "~{srv-api/srv-url}",
-      "forwardAuthToken": true
-    }
-  ],
   "routes": [
     {
       "source": "^/wizard/(.*)",

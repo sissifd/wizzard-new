@@ -6,6 +6,7 @@
   "role-templates": [],
   "oauth2-configuration": {
     "redirect-uris": [
+      "https://*.cfapps.eu11.hana.ondemand.com/**",
       "https://*.cfapps.eu12.hana.ondemand.com/**",
       "https://*.cfapps.us10.hana.ondemand.com/**"
     ]

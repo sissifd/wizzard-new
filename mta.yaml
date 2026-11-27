@@ -39,11 +39,6 @@ modules:
       - name: tp-wizard-xsuaa
       - name: tp-wizard-aicore
       - name: tp-wizard-html5-repo-runtime
-        group: destinations
-        properties:
-          name: ui5
-          url: "~{ui5_url}"
-          forwardAuthToken: false
     provides:
       - name: srv-api
         properties:
@@ -93,9 +88,9 @@ modules:
     build-parameters:
       build-result: dist
       builder: custom
-      commands: []
-      supported-platforms:
-        - CF
+      commands:
+        - bash -c "cp manifest.json dist/ && cd dist && zip -r tp-wizard-instandhalter.zip ."
+      supported-platforms: []
 
   # ── Approver React App (HTML5) ──────────────────────────────────────────────
   - name: tp-wizard-approver-app
@@ -104,9 +99,9 @@ modules:
     build-parameters:
       build-result: dist
       builder: custom
-      commands: []
-      supported-platforms:
-        - CF
+      commands:
+        - bash -c "cp manifest.json dist/ && cd dist && zip -r tp-wizard-approver-app.zip ."
+      supported-platforms: []
 
 resources:
   # ── XSUAA (no roles — authenticated-user only) ─────────────────────────────
@@ -140,5 +135,3 @@ resources:
     parameters:
       service: html5-apps-repo
       service-plan: app-runtime
-    properties:
-      ui5_url: "${default-url}"

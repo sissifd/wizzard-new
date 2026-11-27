@@ -6,6 +6,27 @@ export interface ChatMsg {
   text: string;
 }
 
+/** Format a Question as a readable chat bubble text with area, options and default hint. */
+function questionBubble(q: Question, vorgabe?: string | null): string {
+  let text = `📋 ${q.areaName}\n${q.text}`;
+  if (q.answerType === 'Auswahl' && q.options.length > 0) {
+    text += `\n\nAuswahl: ${q.options.join(' · ')}`;
+  } else if (q.answerType === 'JaNein') {
+    text += '\n\nJa oder Nein';
+  } else if (q.answerType === 'Menge') {
+    text += '\n\nAnzahl eingeben (0, 1, 2, …)';
+  } else if (q.answerType === 'Einbauorte') {
+    text += `\n\nEinbauorte wählen: ${q.options.slice(0, 6).join(', ')}${q.options.length > 6 ? ' …' : ''}`;
+  }
+  if (vorgabe) {
+    text += `\n\n💡 Vorgabe: ${vorgabe}`;
+  }
+  if (q.erlaeuterung) {
+    text += `\nℹ️ ${q.erlaeuterung}`;
+  }
+  return text;
+}
+
 export interface AppState {
   phase: Phase;
   session: SessionRow | null;
@@ -26,6 +47,7 @@ export type AppAction =
         question: Question | null;
         openFields: string[];
         createdMsg: string;
+        questionVorgabe?: string | null;
       };
     }
   | {
@@ -37,6 +59,7 @@ export type AppAction =
         userText: string;
         ackText: string;
         isDefault?: boolean;
+        questionVorgabe?: string | null;
       };
     }
   | { type: 'SUBMITTED' }
@@ -59,7 +82,11 @@ export function initialState(): AppState {
 export function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case 'START_SESSION': {
-      const { session, tps, question, openFields, createdMsg } = action.payload;
+      const { session, tps, question, openFields, createdMsg, questionVorgabe } = action.payload;
+      const msgs: ChatMsg[] = [...state.messages, { kind: 'bot', text: createdMsg }];
+      if (question) {
+        msgs.push({ kind: 'bot', text: questionBubble(question, questionVorgabe) });
+      }
       return {
         ...state,
         phase: question ? 'interview' : (tps.length > 0 ? 'ready' : 'interview'),
@@ -67,11 +94,19 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         tps,
         question,
         openFields,
-        messages: [...state.messages, { kind: 'bot', text: createdMsg }],
+        messages: msgs,
       };
     }
     case 'ANSWERED': {
-      const { tps, question, openFields, userText, ackText, isDefault } = action.payload;
+      const { tps, question, openFields, userText, ackText, isDefault, questionVorgabe } = action.payload;
+      const msgs: ChatMsg[] = [
+        ...state.messages,
+        { kind: 'user', text: userText },
+        { kind: 'ack', text: ackText },
+      ];
+      if (question) {
+        msgs.push({ kind: 'bot', text: questionBubble(question, questionVorgabe) });
+      }
       return {
         ...state,
         phase: phaseOf({
@@ -86,11 +121,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
         question,
         openFields,
         defaultsCount: state.defaultsCount + (isDefault ? 1 : 0),
-        messages: [
-          ...state.messages,
-          { kind: 'user', text: userText },
-          { kind: 'ack', text: ackText },
-        ],
+        messages: msgs,
       };
     }
     case 'SUBMITTED': {

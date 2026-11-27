@@ -64,9 +64,18 @@ export default function StartForm({ dispatch }: StartFormProps) {
       const rk = rootKey(ds100.trim(), switchNr.trim());
       const createdMsg = t('instandhalter.created', { rootKey: rk, count: tpsAutomatic });
 
+      // Load Vorgabe for the first question
+      let questionVorgabe: string | null = null;
+      if (question) {
+        try {
+          const map = await WizardApi.loadEingaben();
+          questionVorgabe = map.get(question.id)?.vorgabe ?? null;
+        } catch { /* non-fatal */ }
+      }
+
       dispatch({
         type: 'START_SESSION',
-        payload: { session, tps, question, openFields, createdMsg },
+        payload: { session, tps, question, openFields, createdMsg, questionVorgabe },
       });
     } catch (err) {
       const message = err instanceof BackendError ? err.message : String(err);

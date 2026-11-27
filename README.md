@@ -183,12 +183,12 @@ Erstelle eine `default-env.json` im Root-Verzeichnis (wird von `.gitignore` ausg
 }
 ```
 
-Das aktive Deployment (`gpt-5`) ist in `package.json` unter `cds.requires.llm` konfiguriert:
+Das aktive Deployment (`gpt-5.5`) ist in `package.json` unter `cds.requires.llm` konfiguriert:
 
 ```json
 "llm": {
   "kind": "aicore",
-  "model": "gpt-5",
+  "model": "gpt-5.5",
   "deploymentId": "<deployment-id>",
   "params": { "max_tokens": 4096 }
 }
@@ -281,7 +281,7 @@ Instandhalter                 Backend                    Approver
 Der Chat-Wizard nutzt `@cap-js/agents` für eine A2A-Session mit dem Backend:
 
 - **Endpoint:** `POST /a2a/wizard-agent` (JSON-RPC 2.0)
-- **Modell:** GPT-5 via SAP AI Core (Deployment `d6be147abe2e07ad`)
+- **Modell:** GPT-5.5 via SAP AI Core (Deployment `d5b0171b7f054977`)
 - **Funktion:** Der Agent interpretiert Freitext-Eingaben und ruft intern `createSession`, `submitAnswer` etc. auf
 - **Session-Kontinuität:** Der `contextId` wird clientseitig gespeichert und bei jedem Request mitgeschickt
 
@@ -293,16 +293,16 @@ Der Prüfassistent nutzt `@sap-ai-sdk/langchain` direkt:
 
 ```javascript
 const client = new OrchestrationClient(
-  { promptTemplating: { model: { name: 'gpt-5', params: { max_tokens: 2048 } } } },
+  { promptTemplating: { model: { name: 'gpt-5.5', params: { max_tokens: 2048 } } } },
   { streaming: false, maxRetries: 0 }
 );
 const response = await client.invoke([
-  { role: 'system', content: systemPrompt }, // Weichen-Kontext + abgeleitete TPs
+  { role: 'system', content: systemPrompt }, // Weichen-Kontext + abgeleitete TPs + Vorgaben-Status
   { role: 'user', content: question },
 ]);
 ```
 
-Der System-Prompt enthält Weichenparameter, abgeleitete TPs (max. 20) und beantwortete Angaben (max. 20), um Token-Limits zu respektieren.
+Der System-Prompt enthält Weichenparameter, abgeleitete TPs (max. 20) und eine **nach Quellen aufgeschlüsselte Angaben-Übersicht** (bestätigt vs. unbestätigte Vorgaben), damit der Prüfassistent korrekt über offene Vorgaben informieren kann.
 
 ---
 
@@ -428,7 +428,29 @@ Die Regelwerk-Engine (`srv/lib/engine.js`, `srv/lib/weiche.js`) wertet diese Tab
 - Nur Grundbauform **EWR** hat ein vollständiges Regelwerk. EWL zeigt die Engine-Fehlermeldung.
 - SQLite In-Memory verliert alle Daten beim App-Restart (für initiales CF-Deployment).
 - Der FL-Write-Back-Port ist gemockt (`FL_MOCK=true`); echter SAP-Schreibzugriff erfordert RFC/BAPI-Anbindung.
-- GPT-5 (Reasoning-Modell) liefert manchmal leere `content`-Felder; der Code enthält einen Fallback auf `additional_kwargs.reasoning_summary`.
+- GPT-5/5.5 (Reasoning-Modelle) liefern manchmal leere `content`-Felder; der Code enthält Fallbacks auf `additional_kwargs.reasoning_summary` und `additional_kwargs.reasoning`.
+
+---
+
+## Changelog
+
+### 2026-11-27
+
+**AI Core & Prüfassistent:**
+- LLM-Modell von `gpt-5` auf `gpt-5.5` aktualisiert (Deployment `d5b0171b7f054977`)
+- Prüfassistent System-Prompt erweitert: Angaben werden jetzt nach Quelle aufgeschlüsselt (bestätigt vs. unbestätigte Vorgaben), sodass der Chatbot korrekt über offene Vorgaben informiert
+- Fallback-Logik für leere LLM-Antworten verbessert
+
+**Instandhalter Chat-UX:**
+- Fragen bleiben jetzt als Bot-Bubbles im Chat-Verlauf sichtbar (vorher verschwanden sie nach Beantwortung)
+- Vorgabewerte (💡) und Antwortoptionen werden direkt in der Chat-Bubble angezeigt
+- Chat-Panel hat jetzt eine fixe Höhe und scrollt intern (kein unendliches Wachstum mehr)
+- TP-Panel rechts scrollt unabhängig vom Chat
+
+**Deployment:**
+- `xs-security.json`: Redirect-URI für `eu11` hinzugefügt
+- `mta.yaml`: HTML5-Deployer und Approuter-Konfiguration für CF-Deployment optimiert
+- `@cap-js/sqlite` nach `dependencies` verschoben (benötigt für SQLite in-memory in CF)
 
 ---
 

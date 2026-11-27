@@ -75,6 +75,15 @@ const styles = {
   } as React.CSSProperties,
 };
 
+/** Load the Vorgabe (default value) for a question from the Eingaben catalogue. */
+async function loadVorgabe(q: { id: string } | null): Promise<string | null> {
+  if (!q) return null;
+  try {
+    const map = await WizardApi.loadEingaben();
+    return map.get(q.id)?.vorgabe ?? null;
+  } catch { return null; }
+}
+
 export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
   const { phase, messages, question, session, tps } = state;
   const [a2aSending, setA2aSending] = useState(false);
@@ -126,6 +135,9 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
             : value.split(';').join(', ')
           : value;
 
+      // Load the Vorgabe for the next question so it appears in the chat bubble
+      const questionVorgabe = await loadVorgabe(nextQuestion);
+
       dispatch({
         type: 'ANSWERED',
         payload: {
@@ -135,6 +147,7 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
           userText,
           ackText,
           isDefault: source === 'agent-default',
+          questionVorgabe,
         },
       });
 
@@ -173,9 +186,11 @@ export default function ChatPanel({ state, dispatch }: ChatPanelProps) {
           derivedTPCount: tpPreview.length,
         };
 
+        const questionVorgabe = await loadVorgabe(nextQuestion);
+
         dispatch({
           type: 'START_SESSION',
-          payload: { session, tps: tpPreview, question: nextQuestion, openFields, createdMsg: result.answer },
+          payload: { session, tps: tpPreview, question: nextQuestion, openFields, createdMsg: result.answer, questionVorgabe },
         });
       } else {
         dispatch({ type: 'ADD_MSG', payload: { kind: 'bot', text: result.answer } });

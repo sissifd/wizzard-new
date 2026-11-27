@@ -247,20 +247,42 @@ module.exports = class ApproveService extends cds.ApplicationService {
       ]);
 
       const tpSummary = tpRows.slice(0, 20).map(tp => `${tp.tpKey.substring(16)} (${tp.isAutomatic ? 'A' : 'O'})`).join(', ') + (tpRows.length > 20 ? ` … +${tpRows.length - 20}` : '') || '(keine)';
-      const answerSummary = answerRows.filter(a => a.answer).slice(0, 20).map(a => `${a.questionId}=${a.answer}`).join('; ') + (answerRows.filter(a=>a.answer).length > 20 ? ` …` : '') || '(keine)';
+
+      // Angaben nach Quelle aufschlüsseln
+      const confirmed = answerRows.filter(a => a.source === 'human-confirmed' || a.source === 'human-corrected');
+      const defaults = answerRows.filter(a => a.source === 'agent-default');
+      const other = answerRows.filter(a => a.source && !['human-confirmed', 'human-corrected', 'agent-default'].includes(a.source));
+
+      const formatAnswers = (rows, max = 30) => {
+        const items = rows.filter(a => a.answer).slice(0, max).map(a => `${a.questionId}=${a.answer}`);
+        return items.length > 0 ? items.join('; ') + (rows.length > max ? ` … +${rows.length - max}` : '') : '(keine)';
+      };
 
       const systemPrompt = [
         'Du bist Prüfassistent für eine SAP-Weichenaufnahme (TP-Wizard).',
         `Weiche: ${session.ds100} ${session.switchNumber} (${session.basicForm})`,
+        `Status: ${session.status}`,
+        `Fertigmeldung: ${session.fertigmeldung ? 'vorhanden' : 'NICHT vorhanden — nicht abgeglichen'}`,
+        '',
         `Abgeleitete TPs (${tpRows.length}): ${tpSummary}`,
-        `Angaben: ${answerSummary}`,
+        '',
+        `=== Angaben (${answerRows.length} gesamt) ===`,
+        `Vom Manuell bestätigt (${confirmed.length}): ${formatAnswers(confirmed)}`,
+        `UNBESTÄTIGTE Vorgaben (${defaults.length}): ${formatAnswers(defaults)}`,
+        other.length > 0 ? `Sonstige (${other.length}): ${formatAnswers(other)}` : '',
+        '',
+        'WICHTIG für deine Prüfung:',
+        `- Es gibt ${defaults.length} unbestätigte Vorgaben (source=agent-default). Diese wurden automatisch aus dem Regelwerk übernommen, aber NICHT vom Instandhalter bestätigt.`,
+        '- Unbestätigte Vorgaben sind ein Risiko: Der Approver sollte prüfen, ob die Vorgabewerte plausibel sind.',
+        '- Die Fertigmeldung wurde ' + (session.fertigmeldung ? 'hochgeladen und kann als Beleg herangezogen werden.' : 'NICHT hochgeladen — es fehlt der dokumentarische Beleg.'),
+        '',
         'Beantworte fachliche Fragen zu dieser Weiche präzise und auf Deutsch. Halte Antworten unter 300 Wörtern.',
-      ].join('\n');
+      ].filter(Boolean).join('\n');
 
       try {
         const { OrchestrationClient } = await import('@sap-ai-sdk/langchain');
         const client = new OrchestrationClient(
-          { promptTemplating: { model: { name: 'gpt-5', params: { max_tokens: 2048 } } } },
+          { promptTemplating: { model: { name: 'gpt-5.5', params: { max_tokens: 2048 } } } },
           { streaming: false, maxRetries: 0 }
         );
         const response = await client.invoke([
@@ -273,15 +295,18 @@ module.exports = class ApproveService extends cds.ApplicationService {
           : Array.isArray(response.content)
             ? response.content.map(c => typeof c === 'string' ? c : c.text ?? '').join('')
             : '';
-        // Fallback: reasoning output for GPT-5
+        // Fallback: reasoning output for GPT-5/5.5
         if (!answer && response.additional_kwargs?.reasoning_summary) {
           answer = response.additional_kwargs.reasoning_summary;
         }
+        if (!answer && response.additional_kwargs?.reasoning) {
+          answer = response.additional_kwargs.reasoning;
+        }
         if (!answer) {
-          LOG.warn('askAssistant: empty response from GPT-5', JSON.stringify(response.response_metadata || {}).substring(0, 200));
+          LOG.warn('askAssistant: empty response from GPT-5.5', JSON.stringify(response).substring(0, 500));
           answer = 'Die KI hat keine Antwort geliefert. Bitte erneut versuchen.';
         }
-        return { answer, source: 'GPT-5 · AI Core' };
+        return { answer, source: 'GPT-5.5 · AI Core' };
       } catch (err) {
         LOG.error('askAssistant AI Core error:', err.message, err.cause?.message, JSON.stringify(err.response?.data)?.substring(0,500));
         return req.error(502, 'AI-Anfrage fehlgeschlagen');

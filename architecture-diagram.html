@@ -181,20 +181,11 @@ body{margin:0;font-family:Arial,sans-serif;background:#F5F6F7}
 
 <!-- SQLite -->
 <g id="g-db" onclick="showD('db')" style="cursor:pointer">
-  <rect x="55" y="404" width="220" height="72" rx="8" fill="white" stroke="#0070F2" stroke-width="1.5"/>
+  <rect x="55" y="404" width="260" height="72" rx="8" fill="white" stroke="#0070F2" stroke-width="1.5"/>
   <use href="#i-db" x="59" y="410" width="34" height="34"/>
-  <text x="165" y="428" text-anchor="middle" font-size="12" font-weight="600" fill="#354A5F">SQLite-Datenbank</text>
-  <text x="165" y="443" text-anchor="middle" font-size="10" fill="#666">Dev: db.sqlite</text>
-  <text x="165" y="458" text-anchor="middle" font-size="10" fill="#666">CF: :memory: (In-Memory)</text>
-</g>
-
-<!-- TP-Regelwerk -->
-<g id="g-rw" onclick="showD('rw')" style="cursor:pointer">
-  <rect x="295" y="404" width="220" height="72" rx="8" fill="white" stroke="#0070F2" stroke-width="1.5"/>
-  <use href="#i-doc" x="299" y="410" width="34" height="34"/>
-  <text x="405" y="428" text-anchor="middle" font-size="12" font-weight="600" fill="#354A5F">TP-Regelwerk</text>
-  <text x="405" y="443" text-anchor="middle" font-size="10" fill="#666">CSV-Katalog (db/data/)</text>
-  <text x="405" y="458" text-anchor="middle" font-size="10" fill="#666">Eingaben · Regeln · Einbauorte</text>
+  <text x="185" y="428" text-anchor="middle" font-size="12" font-weight="600" fill="#354A5F">SQLite-Datenbank</text>
+  <text x="185" y="443" text-anchor="middle" font-size="10" fill="#666">Transaktionsdaten + Regelwerk</text>
+  <text x="185" y="458" text-anchor="middle" font-size="10" fill="#666">Dev: db.sqlite · CF: :memory:</text>
 </g>
 
 <!-- HTML5 Repo -->
@@ -251,14 +242,9 @@ body{margin:0;font-family:Arial,sans-serif;background:#F5F6F7}
 <text x="606" y="315" text-anchor="middle" font-size="9.5" fill="#354A5F">HTTPS · AI SDK</text>
 
 <!-- 7. CAP Backend → SQLite -->
-<line x1="165" y1="372" x2="165" y2="404" stroke="#0070F2" stroke-width="1.5" fill="none" marker-end="url(#ah-blue)"/>
-<rect x="136" y="383" width="28" height="14" rx="2" fill="white" opacity=".9"/>
-<text x="150" y="394" text-anchor="middle" font-size="9.5" fill="#354A5F">SQL</text>
-
-<!-- 8. CAP Backend → Regelwerk -->
-<line x1="350" y1="372" x2="405" y2="404" stroke="#0070F2" stroke-width="1.5" fill="none" marker-end="url(#ah-blue)"/>
-<rect x="346" y="384" width="62" height="14" rx="2" fill="white" opacity=".9"/>
-<text x="377" y="395" text-anchor="middle" font-size="9.5" fill="#354A5F">CSV-Read</text>
+<line x1="185" y1="372" x2="185" y2="404" stroke="#0070F2" stroke-width="1.5" fill="none" marker-end="url(#ah-blue)"/>
+<rect x="156" y="383" width="28" height="14" rx="2" fill="white" opacity=".9"/>
+<text x="170" y="394" text-anchor="middle" font-size="9.5" fill="#354A5F">SQL</text>
 
 <!-- 9. CAP Backend → S/4HANA (curved) -->
 <path d="M290 372 Q290 490 545 520" stroke="#354A5F" stroke-width="1.5" fill="none" stroke-dasharray="6,3" marker-end="url(#ah-dark)"/>
@@ -314,8 +300,6 @@ const SYS={
     desc:"Deployment: GPT-5 (Reasoning-Modell, d6be147abe2e07ad). Zwei Anwendungsfälle: (1) A2A via @cap-js/agents — freitextgesteuerte Weichenerfassung durch deepAgent; (2) OrchestrationClient via @sap-ai-sdk/langchain — Prüfassistent-Chat im Approver mit Weichen-Kontext.",tech:"@cap-js/agents (A2A), @sap-ai-sdk/langchain OrchestrationClient, max_tokens: 4096 / 2048"},
   db:{label:"SQLite-Datenbank",type:"Datenbank",zone:"SAP BTP — Datenhaltung",
     desc:"Entwicklung: dateibasiertes db.sqlite. CF-Deployment: In-Memory SQLite (:memory: — Daten gehen bei App-Restart verloren). Entities: WizardSession, SessionAnswer, DerivedTP. Migration auf HANA Cloud für Produktion geplant.",tech:"@cap-js/sqlite ^3.1.3"},
-  rw:{label:"TP-Regelwerk",type:"Statische Daten",zone:"SAP BTP — Datenhaltung",
-    desc:"CSV-Dateien in db/data/: Eingaben-Katalog (Fragen, Typen, Optionen, Vorgaben), Ableitungsregeln (Wenn→Dann→TP), Einbauorte (FORLA-Nummern). Beim Start geladen und gecacht. Golden-Cases: NI/W2006/EWR→25 TPs, NRB/W806/EWR→110 TPs.",tech:"tp.wizard.Eingaben.csv, Regeln.csv, Einbauorte.csv"},
   h5:{label:"HTML5 App Repository",type:"BTP Service",zone:"SAP BTP — Datenhaltung",
     desc:"SAP HTML5 Application Repository hostet die gebauten React-Bundles. App-Host: Speichert Bundles beim cf deploy. App-Runtime: Liefert Bundles an Approuter aus.",tech:"BTP html5-apps-repo, app-host + app-runtime"},
   s4:{label:"SAP S/4HANA",type:"On-Premise ERP",zone:"SAP On-Premise",
@@ -379,7 +363,6 @@ function exportDrawio(){
 <mxCell id="cap" value="CAP Backend (Node.js)&lt;br/&gt;&lt;small&gt;@sap/cds ^10 · WizardService · ApproveService · WizardAgentService · Regelwerk-Engine&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#0070F2;" vertex="1" parent="zbtp"><mxGeometry x="35" y="146" width="470" height="118" as="geometry"/></mxCell>
 <mxCell id="ai" value="SAP AI Core&lt;br/&gt;&lt;small&gt;GPT-5 · A2A + Prüfassistent&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#0070F2;" vertex="1" parent="zbtp"><mxGeometry x="680" y="146" width="340" height="118" as="geometry"/></mxCell>
 <mxCell id="db" value="SQLite-Datenbank&lt;br/&gt;&lt;small&gt;Dev: db.sqlite / CF: :memory:&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#0070F2;" vertex="1" parent="zbtp"><mxGeometry x="35" y="296" width="220" height="72" as="geometry"/></mxCell>
-<mxCell id="rw" value="TP-Regelwerk&lt;br/&gt;&lt;small&gt;CSV: Eingaben · Regeln · Einbauorte&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#0070F2;" vertex="1" parent="zbtp"><mxGeometry x="275" y="296" width="220" height="72" as="geometry"/></mxCell>
 <mxCell id="h5" value="HTML5 App Repo&lt;br/&gt;&lt;small&gt;app-host · app-runtime&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#0070F2;" vertex="1" parent="zbtp"><mxGeometry x="800" y="296" width="220" height="72" as="geometry"/></mxCell>
 <mxCell id="zonp" value="SAP On-Premise" style="swimlane;startSize=20;fillColor=#FFF8E1;strokeColor=#F0AB00;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="20" y="520" width="1060" height="90" as="geometry"/></mxCell>
 <mxCell id="s4" value="SAP S/4HANA&lt;br/&gt;&lt;small&gt;FL Write-Back · RFC/BAPI · FL_MOCK=true&lt;/small&gt;" style="rounded=1;fillColor=#fff;strokeColor=#F0AB00;" vertex="1" parent="zonp"><mxGeometry x="360" y="17" width="330" height="56" as="geometry"/></mxCell>
@@ -390,7 +373,6 @@ function exportDrawio(){
 <mxCell edge="1" source="ar" target="cap" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
 <mxCell edge="1" source="cap" target="ai" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
 <mxCell edge="1" source="cap" target="db" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
-<mxCell edge="1" source="cap" target="rw" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
 <mxCell edge="1" source="cap" target="s4" parent="1" style="dashed=1;endArrow=block;"><mxGeometry relative="1" as="geometry"/></mxCell>
 </root></mxGraphModel>`;
   const a=document.createElement('a');
